@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/serve-parser-backtick-guard",
+  "ref": "feat/suffix-env-match",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
