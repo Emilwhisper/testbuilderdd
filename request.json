@@ -1,9 +1,8 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/fuse-head-gr-8528",
+  "ref": "feat/adapt-cache-conflict-warn",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
-  "source_subdir": "engine",
-  "note": "sweep3-retry1"
+  "source_subdir": "engine"
 }
