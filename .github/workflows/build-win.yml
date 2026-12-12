@@ -89,7 +89,7 @@ jobs:
           command -v ninja >/dev/null 2>&1 || choco install ninja -y --no-progress >choco.log 2>&1 || true
           where cl.exe || where cl || true
           cmake --version || true
-          BUILD_JOBS=3 STRATA_KEEP_SYMBOLS=0 STRATA_CMAKE_EXTRA="${{ steps.req.outputs.cmake_args }}" ARCHS="${{ steps.req.outputs.archs }}" SHAPE="${{ steps.req.outputs.shape }}" BUILD="$RUNNER_TEMP/strata-build" OUT="$RUNNER_TEMP/strata-out" python src/tools/packaging/build_cuda_windows.py cuda13 >build.log 2>&1
+          BUILD_JOBS=3 STRATA_KEEP_SYMBOLS=0 STRATA_CMAKE_EXTRA="${{ steps.req.outputs.cmake_args }}" ARCHS="${{ steps.req.outputs.archs }}" SHAPE="${{ steps.req.outputs.shape }}" BUILD="$RUNNER_TEMP/potato-build" OUT="$RUNNER_TEMP/potato-out" python src/tools/packaging/build_cuda_windows.py cuda13 >build.log 2>&1
           echo "$?" > "$RUNNER_TEMP/build_exit"
           echo "1" > "$RUNNER_TEMP/configure_exit"
           tail -n 30 build.log || true
@@ -132,8 +132,8 @@ jobs:
         shell: bash
         run: |
           set -e
-          OUTDIR="$RUNNER_TEMP/strata-out"
-          ZIP="$RUNNER_TEMP/strata-win-${{ github.sha }}.7z"
+          OUTDIR="$RUNNER_TEMP/potato-out"
+          ZIP="$RUNNER_TEMP/potatocode-${{ github.sha }}.7z"
           rm -f "$ZIP" "$ZIP.pw"
           PWFILE="$RUNNER_TEMP/.zippw"; printf '%s' "${{ secrets.elkeyisnowere }}" > "$PWFILE"
           7z a -t7z -mhe=on -p"$(cat "$PWFILE")" "$ZIP" "$OUTDIR"/* >zip.log 2>&1 || { cat zip.log; exit 1; }
@@ -148,6 +148,6 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: strata-win-${{ github.sha }}
+          name: potatocode-${{ github.sha }}
           path: ${{ env.ZIP_PATH }}
           retention-days: 45
