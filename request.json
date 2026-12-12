@@ -1,8 +1,8 @@
 {
   "repo": "Emilwhisper/strata-2070",
-  "ref": "feat/q4-cpu-grouped-prefill",
-  "cuda_arch": "75",
-  "cmake_args": "-DQ4LITE_CUDA_ARCH=75",
-  "targets": "strata-q4-lite",
-  "source_subdir": "engine/src/q4lite"
+  "ref": "feat/mtp-reserve-retune",
+  "cuda_arch": "75-real",
+  "cmake_args": "",
+  "targets": "strata",
+  "source_subdir": "engine"
 }
