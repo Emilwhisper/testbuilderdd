@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/pool-static-l3pf-decouple",
+  "ref": "feat/ngram-ple-partial-hit",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
