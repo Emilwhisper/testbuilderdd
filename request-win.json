@@ -6,5 +6,5 @@
   "archs": "75",
   "shape": "q4_lite",
   "targets": "",
-  "note": "cuda13-subpackages"
+  "note": "cuda13-crt-cccl-only"
 }
