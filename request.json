@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/iq4xs-avx2-prefetch",
+  "ref": "feat/kvgrow-8750-floor",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
