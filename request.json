@@ -1,9 +1,9 @@
 {
   "repo": "Emilwhisper/strata-2070",
   "ref": "feat/mtp-head-screen",
-  "cuda_arch": "75",
-  "cmake_args": "-DQ4LITE_CUDA_ARCH=75",
-  "targets": "strata-q4-lite",
-  "note": "pr35-compile-check",
-  "source_subdir": "engine/src/q4lite"
+  "cuda_arch": "75-real",
+  "cmake_args": "",
+  "targets": "strata",
+  "note": "full-engine-main-proof",
+  "source_subdir": "engine"
 }
