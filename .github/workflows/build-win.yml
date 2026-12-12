@@ -39,12 +39,18 @@ jobs:
           cuda: ${{ steps.req.outputs.cuda_version }}
           method: 'network'
           sub-packages: '["nvcc", "visual_studio_integration", "cudart", "cublas", "cublas_dev"]'
+      - uses: microsoft/setup-msbuild@v2
       - name: configure + build (exits captured, not fatal yet)
         shell: bash
         run: |
           set +e
           py -3 --version || python --version
-          STRATA_CMAKE_EXTRA="${{ steps.req.outputs.cmake_args }}" ARCHS="${{ steps.req.outputs.archs }}" SHAPE="${{ steps.req.outputs.shape }}" BUILD="$RUNNER_TEMP/strata-build" OUT="$RUNNER_TEMP/strata-out" python src/tools/packaging/build_cuda_windows.py cuda12 >build.log 2>&1
+          VCVARS=$(ls "/c/Program Files/Microsoft Visual Studio/2022/"*/VC/Auxiliary/Build/vcvars64.bat 2>/dev/null | head -1)
+          echo "vcvars=$VCVARS"
+          if [ -n "$VCVARS" ]; then cmd.exe /c "\"$(cygpath -w "$VCVARS")\" && set" > "$RUNNER_TEMP/vcvars-env.txt" 2>/dev/null || true; fi
+          while IFS='=' read -r k v; do case "$k" in PATH|INCLUDE|LIB|LIBPATH) export "$k=$v";; esac; done < "$RUNNER_TEMP/vcvars-env.txt"
+          which cl.exe || where cl.exe || true
+          BUILD_JOBS=4 STRATA_CMAKE_EXTRA="${{ steps.req.outputs.cmake_args }}" ARCHS="${{ steps.req.outputs.archs }}" SHAPE="${{ steps.req.outputs.shape }}" BUILD="$RUNNER_TEMP/strata-build" OUT="$RUNNER_TEMP/strata-out" python src/tools/packaging/build_cuda_windows.py cuda12 >build.log 2>&1
           echo "$?" > "$RUNNER_TEMP/build_exit"
           echo "1" > "$RUNNER_TEMP/configure_exit"
           tail -n 30 build.log || true
