@@ -37,9 +37,8 @@ jobs:
       - uses: Jimver/cuda-toolkit@v0.2.35
         with:
           cuda: ${{ steps.req.outputs.cuda_version }}
-          method: 'local'
-          sub-packages: '["cuda"]'
-          network: 'default'
+          method: 'network'
+          sub-packages: '["nvcc", "visual_studio_integration", "cudart", "cublas", "cublas_dev"]'
       - name: configure + build (exits captured, not fatal yet)
         shell: bash
         run: |
