@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/kvgrow-trim-cursor",
+  "ref": "feat/admit-clamp",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
