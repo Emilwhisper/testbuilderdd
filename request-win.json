@@ -1,10 +1,10 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
   "ref": "main",
-  "cuda_version": "13.0.0",
+  "cuda_version": "13.0.3",
   "cmake_args": "",
   "archs": "75",
   "shape": "q4_lite",
   "targets": "",
-  "note": "cuda13-local-installer"
+  "note": "scoria-redist-13.0.3"
 }

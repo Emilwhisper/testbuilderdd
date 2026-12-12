@@ -16,7 +16,7 @@ concurrency:
 jobs:
   build:
     runs-on: windows-2022
-    timeout-minutes: 240
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,10 +34,47 @@ jobs:
           token: ${{ secrets.PRIVATE_PAT }}
           path: src
           fetch-depth: 1
-      - uses: Jimver/cuda-toolkit@v0.2.35
+      - uses: actions/setup-python@v5
         with:
-          cuda: ${{ steps.req.outputs.cuda_version }}
-          method: 'local'
+          python-version: '3.12'
+      - name: CUDA toolkit (redistributable archives, 13.0.3)
+        shell: python
+        run: |
+          import hashlib, json, os, shutil, urllib.request, zipfile
+          from pathlib import Path
+          base = "https://developer.download.nvidia.com/compute/cuda/redist/"
+          version = "13.0.3"
+          parts = ["cuda_cccl", "cuda_crt", "cuda_cudart", "cuda_nvcc", "libnvvm", "cuda_nvtx", "cuda_profiler_api", "cuda_nvml_dev",
+                   "libcublas", "libnvjitlink"]
+          root = Path("C:/cuda-" + version)
+          work = Path(os.environ["RUNNER_TEMP"]) / "cuda-redist"
+          work.mkdir(parents=True, exist_ok=True)
+          with urllib.request.urlopen(base + "redistrib_%s.json" % version) as r:
+              manifest = json.load(r)
+          for name in parts:
+              entry = manifest[name]["windows-x86_64"]
+              archive = work / Path(entry["relative_path"]).name
+              print("%s %s" % (name, manifest[name]["version"]), flush=True)
+              urllib.request.urlretrieve(base + entry["relative_path"], archive)
+              digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+              if digest != entry["sha256"]:
+                  raise SystemExit("%s: sha256 %s, the manifest says %s" % (archive.name, digest, entry["sha256"]))
+              with zipfile.ZipFile(archive) as z:
+                  z.extractall(work / "x")
+              (top,) = (work / "x").iterdir()
+              shutil.copytree(top, root, dirs_exist_ok=True)
+              shutil.rmtree(work / "x")
+              archive.unlink()
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write("CUDA_PATH=%s\nCUDA_PATH_V13_0=%s\n" % (root, root))
+          with open(os.environ["GITHUB_PATH"], "a", encoding="utf-8") as path:
+              path.write(str(root / "bin") + "\n")
+              path.write(str(root / "bin" / "x64") + "\n")
+          for sub in ("bin", "bin/x64", "lib/x64", "nvvm/bin"):
+              d = root / sub
+              print(sub + ": " + (" ".join(sorted(p.name for p in d.iterdir())[:40]) if d.is_dir() else "(none)"))
+      - name: Ninja
+        run: python -m pip install ninja
       - uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
@@ -52,7 +89,7 @@ jobs:
           command -v ninja >/dev/null 2>&1 || choco install ninja -y --no-progress >choco.log 2>&1 || true
           where cl.exe || where cl || true
           cmake --version || true
-          BUILD_JOBS=4 STRATA_CMAKE_EXTRA="${{ steps.req.outputs.cmake_args }}" ARCHS="${{ steps.req.outputs.archs }}" SHAPE="${{ steps.req.outputs.shape }}" BUILD="$RUNNER_TEMP/strata-build" OUT="$RUNNER_TEMP/strata-out" python src/tools/packaging/build_cuda_windows.py cuda13 >build.log 2>&1
+          BUILD_JOBS=3 STRATA_KEEP_SYMBOLS=0 STRATA_CMAKE_EXTRA="${{ steps.req.outputs.cmake_args }}" ARCHS="${{ steps.req.outputs.archs }}" SHAPE="${{ steps.req.outputs.shape }}" BUILD="$RUNNER_TEMP/strata-build" OUT="$RUNNER_TEMP/strata-out" python src/tools/packaging/build_cuda_windows.py cuda13 >build.log 2>&1
           echo "$?" > "$RUNNER_TEMP/build_exit"
           echo "1" > "$RUNNER_TEMP/configure_exit"
           tail -n 30 build.log || true
