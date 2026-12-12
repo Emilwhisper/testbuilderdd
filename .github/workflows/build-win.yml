@@ -25,7 +25,7 @@ jobs:
         id: req
         shell: bash
         run: |
-          for k in repo ref cuda_version cmake_args archs shape targets; do echo "$k=$(python -c "import json,sys;print(json.load(open('ci/request-win.json')).get(sys.argv[1],'') or '')" "$k")" >> "$GITHUB_OUTPUT"; done
+          for k in repo ref cuda_version cmake_args archs shape targets build_jobs; do echo "$k=$(python -c "import json,sys;print(json.load(open('ci/request-win.json')).get(sys.argv[1],'') or '')" "$k")" >> "$GITHUB_OUTPUT"; done
           date +%s > "$RUNNER_TEMP/start_time"
       - uses: actions/checkout@v4
         with:
