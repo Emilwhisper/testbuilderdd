@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/ple-reader-reopen",
+  "ref": "feat/dflash2-lookup-cap",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
