@@ -26,7 +26,7 @@ jobs:
         id: req
         run: |
           apt-get update -qq && apt-get install -y -qq jq >/dev/null 2>&1
-          for k in repo ref cuda_arch cmake_args targets; do echo "$k=$(jq -r --arg k "$k" '.[$k] // ""' ci/request.json)" >> "$GITHUB_OUTPUT"; done
+          for k in repo ref cuda_arch cmake_args targets source_subdir; do echo "$k=$(jq -r --arg k "$k" '.[$k] // ""' ci/request.json)" >> "$GITHUB_OUTPUT"; done
           date +%s > "$RUNNER_TEMP/start_time"
       - uses: actions/checkout@v4
         with:
@@ -47,7 +47,7 @@ jobs:
           git config --global --add safe.directory '*'
           apt-get update -qq && apt-get install -y -qq ccache ninja-build cmake git >apt.log 2>&1
           export CCACHE_DIR=/root/.ccache
-          cmake -S src -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=${{ steps.req.outputs.cuda_arch }} -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_CUDA_COMPILER_LAUNCHER=ccache ${{ steps.req.outputs.cmake_args }} >configure.log 2>&1
+          cmake -S src/${{ steps.req.outputs.source_subdir }} -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=${{ steps.req.outputs.cuda_arch }} -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_CUDA_COMPILER_LAUNCHER=ccache ${{ steps.req.outputs.cmake_args }} >configure.log 2>&1
           cfg=$?
           echo "$cfg" > "$RUNNER_TEMP/configure_exit"
           if [ "$cfg" -eq 0 ]; then
