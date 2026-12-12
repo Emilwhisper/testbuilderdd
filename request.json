@@ -1,6 +1,6 @@
 {
   "repo": "Emilwhisper/strata-2070",
-  "ref": "feat/mtp-head-index",
+  "ref": "feat/hc-sm-aware",
   "cuda_arch": "75",
   "cmake_args": "-DQ4LITE_CUDA_ARCH=75",
   "targets": "strata-q4-lite",
