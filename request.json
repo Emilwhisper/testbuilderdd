@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/df2-max-drafts",
+  "ref": "feat/pool-static-l3pf-decouple",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
