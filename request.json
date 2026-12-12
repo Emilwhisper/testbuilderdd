@@ -1,6 +1,6 @@
 {
   "repo": "Emilwhisper/strata-2070",
-  "ref": "feat/mtp-drop-tail",
+  "ref": "feat/gr-sm75-lr256",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
