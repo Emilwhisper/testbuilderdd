@@ -1,6 +1,6 @@
 {
   "repo": "Emilwhisper/strata-2070",
-  "ref": "feat/route-resident-256",
+  "ref": "feat/mtp-drop-tail",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
