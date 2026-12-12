@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/lomina-21-22",
+  "ref": "feat/pcie-swap-probe",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
