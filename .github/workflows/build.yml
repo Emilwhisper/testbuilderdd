@@ -25,7 +25,8 @@ jobs:
       - name: read request
         id: req
         run: |
-          python3 -c "import json,os; r=json.load(open('ci/request.json')); o=open(os.environ['GITHUB_OUTPUT'],'a'); [o.write(f"{k}={r.get(k,'')}\n") for k in ('repo','ref','cuda_arch','cmake_args','targets')]"
+          apt-get update -qq && apt-get install -y -qq jq >/dev/null 2>&1
+          for k in repo ref cuda_arch cmake_args targets; do echo "$k=$(jq -r --arg k "$k" '.[$k] // ""' ci/request.json)" >> "$GITHUB_OUTPUT"; done
           date +%s > "$RUNNER_TEMP/start_time"
       - uses: actions/checkout@v4
         with:
@@ -93,5 +94,9 @@ jobs:
           git checkout --orphan results
           git add result.txt
           git commit -m "build result for $SHA"
-          git push --force origin results
+          git push --force origin results >push.log 2>&1
+          push_exit=$?
+          cat push.log
+          echo "push_exit=$push_exit"
+          [ "$push_exit" -ne 0 ] && exit "$push_exit"
           exit "$CODE"

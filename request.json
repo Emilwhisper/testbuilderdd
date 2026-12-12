@@ -4,5 +4,5 @@
   "cuda_arch": "75",
   "cmake_args": "-DSTRATA_ENABLE_CUDA=ON -DSTRATA_BUILD_TESTS=OFF -DSTRATA_BUILD_INKLING=OFF -DSTRATA_BUILD_INKLING2=OFF",
   "targets": "strata-q4-lite",
-  "note": "first-build"
+  "note": "first-build-2"
 }
