@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/dflash2-lookup-cap",
+  "ref": "feat/draft-probe-full",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
