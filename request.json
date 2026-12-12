@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/kvgrow-wddm-rules",
+  "ref": "feat/kvgrow-trim-cursor",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
