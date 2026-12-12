@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/ram-budget-gguf-args",
+  "ref": "feat/kvgrow-lend-guard",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
