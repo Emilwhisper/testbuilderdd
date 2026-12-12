@@ -1,0 +1,9 @@
+{
+  "repo": "Emilwhisper/strata-2070",
+  "ref": "main",
+  "cuda_version": "12.9.0",
+  "cmake_args": "",
+  "archs": "75",
+  "shape": "q4_lite",
+  "targets": ""
+}

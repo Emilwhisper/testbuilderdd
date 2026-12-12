@@ -1,0 +1,92 @@
+name: build-win
+
+on:
+  push:
+    branches: [main]
+    paths: [request-win.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-win
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ci
+      - name: read request
+        id: req
+        shell: bash
+        run: |
+          for k in repo ref cuda_version cmake_args archs shape targets; do echo "$k=$(python -c "import json,sys;print(json.load(open('ci/request-win.json')).get(sys.argv[1],'') or '')" "$k")" >> "$GITHUB_OUTPUT"; done
+          date +%s > "$RUNNER_TEMP/start_time"
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.req.outputs.repo }}
+          ref: ${{ steps.req.outputs.ref }}
+          token: ${{ secrets.PRIVATE_PAT }}
+          path: src
+          fetch-depth: 1
+      - uses: Jimver/cuda-toolkit@v0.2.35
+        with:
+          cuda: ${{ steps.req.outputs.cuda_version }}
+          method: 'local'
+          sub-packages: '["cuda"]'
+          network: 'default'
+      - name: configure + build (exits captured, not fatal yet)
+        shell: bash
+        run: |
+          set +e
+          py -3 --version || python --version
+          STRATA_CMAKE_EXTRA="${{ steps.req.outputs.cmake_args }}" ARCHS="${{ steps.req.outputs.archs }}" SHAPE="${{ steps.req.outputs.shape }}" BUILD="$RUNNER_TEMP/strata-build" OUT="$RUNNER_TEMP/strata-out" python tools/packaging/build_cuda_windows.py cuda12 >build.log 2>&1
+          echo "$?" > "$RUNNER_TEMP/build_exit"
+          echo "1" > "$RUNNER_TEMP/configure_exit"
+          tail -n 30 build.log || true
+      - name: publish result.txt to results-win branch (always)
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          SHA="${{ github.sha }}"
+          CODE=$(cat "$RUNNER_TEMP/build_exit" 2>/dev/null || echo 1)
+          START=$(cat "$RUNNER_TEMP/start_time" 2>/dev/null || date +%s)
+          DUR=$(( $(date +%s) - START ))
+          if [ "$CODE" -eq 0 ]; then STATUS=SUCCESS; else STATUS=FAILED; fi
+          {
+            echo "sha: $SHA"
+            echo "request: ${{ steps.req.outputs.repo }}@${{ steps.req.outputs.ref }} cuda=${{ steps.req.outputs.cuda_version }} archs=${{ steps.req.outputs.archs }} shape=${{ steps.req.outputs.shape }}"
+            echo "exit: $CODE"
+            echo "status: $STATUS"
+            echo "duration_s: $DUR"
+            echo "--- build errors ---"
+            [ -f build.log ] && grep -n -B3 -A3 -Ei "error|FAILED|fatal|LNK[0-9]+|cannot open" build.log | head -n 300
+            echo "--- build.log tail ---"
+            [ -f build.log ] && tail -n 80 build.log
+          } > "$RUNNER_TEMP/result.txt"
+          mkdir -p "$RUNNER_TEMP/results-repo"
+          cp "$RUNNER_TEMP/result.txt" "$RUNNER_TEMP/results-repo/result.txt"
+          cd "$RUNNER_TEMP/results-repo"
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add result.txt
+          git commit -q -m "build result for $SHA"
+          git push --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:results-win >push.log 2>&1
+          push_exit=$?
+          cat push.log
+          [ "$push_exit" -ne 0 ] && exit "$push_exit"
+          exit "$CODE"
+      - name: upload packaged exe (success only)
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strata-win-${{ github.sha }}
+          path: ${{ runner.temp }}/strata-out/**
+          retention-days: 7
