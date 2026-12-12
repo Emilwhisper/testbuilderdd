@@ -1,6 +1,6 @@
 {
   "repo": "Emilwhisper/strata-2070",
-  "ref": "feat/echoroute",
+  "ref": "feat/df2-suffix-skip",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
