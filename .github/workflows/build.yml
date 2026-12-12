@@ -1,0 +1,97 @@
+name: build-private
+
+on:
+  push:
+    branches: [main]
+    paths: [request.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    container: nvidia/cuda:12.8.1-devel-ubuntu24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ci
+      - name: read request
+        id: req
+        run: |
+          python3 -c "import json,os; r=json.load(open('ci/request.json')); o=open(os.environ['GITHUB_OUTPUT'],'a'); [o.write(f"{k}={r.get(k,'')}\n") for k in ('repo','ref','cuda_arch','cmake_args','targets')]"
+          date +%s > "$RUNNER_TEMP/start_time"
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.req.outputs.repo }}
+          ref: ${{ steps.req.outputs.ref }}
+          token: ${{ secrets.PRIVATE_PAT }}
+          path: src
+          fetch-depth: 1
+      - uses: actions/cache@v4
+        with:
+          path: /root/.ccache
+          key: ccache-${{ steps.req.outputs.cuda_arch }}-v1
+          restore-keys: |
+            ccache-
+      - name: configure + build (exits captured, not fatal yet)
+        run: |
+          set +e
+          git config --global --add safe.directory '*'
+          apt-get update -qq && apt-get install -y -qq ccache ninja-build cmake >apt.log 2>&1
+          export CCACHE_DIR=/root/.ccache
+          cmake -S src -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=${{ steps.req.outputs.cuda_arch }} -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_CUDA_COMPILER_LAUNCHER=ccache ${{ steps.req.outputs.cmake_args }} >configure.log 2>&1
+          cfg=$?
+          echo "$cfg" > "$RUNNER_TEMP/configure_exit"
+          if [ "$cfg" -eq 0 ]; then
+            if [ -n "${{ steps.req.outputs.targets }}" ]; then
+              cmake --build build --parallel 4 --target ${{ steps.req.outputs.targets }} >build.log 2>&1
+            else
+              cmake --build build --parallel 4 >build.log 2>&1
+            fi
+            echo "$?" > "$RUNNER_TEMP/build_exit"
+          else
+            echo "$cfg" > "$RUNNER_TEMP/build_exit"
+          fi
+          ccache --show-stats || true
+      - name: publish result.txt to results branch (always)
+        if: always()
+        run: |
+          set +e
+          SHA="${{ github.sha }}"
+          CFG=$(cat "$RUNNER_TEMP/configure_exit" 2>/dev/null || echo 1)
+          CODE=$(cat "$RUNNER_TEMP/build_exit" 2>/dev/null || echo 1)
+          START=$(cat "$RUNNER_TEMP/start_time" 2>/dev/null || date +%s)
+          DUR=$(( $(date +%s) - START ))
+          if [ "$CODE" -eq 0 ]; then STATUS=SUCCESS; else STATUS=FAILED; fi
+          {
+            echo "sha: $SHA"
+            echo "request: ${{ steps.req.outputs.repo }}@${{ steps.req.outputs.ref }} arch=${{ steps.req.outputs.cuda_arch }} targets=${{ steps.req.outputs.targets }}"
+            echo "exit: $CODE"
+            echo "configure_exit: $CFG"
+            echo "status: $STATUS"
+            echo "duration_s: $DUR"
+            echo "--- configure errors ---"
+            [ -f configure.log ] && grep -n -B3 -A3 -Ei "error|fatal|FAILED" configure.log | head -n 200
+            echo "--- build errors ---"
+            [ -f build.log ] && grep -n -B3 -A3 -Ei "error:|Error|FAILED|undefined reference|fatal" build.log | head -n 300
+            echo "--- configure.log tail ---"
+            [ -f configure.log ] && tail -n 40 configure.log
+            echo "--- build.log tail ---"
+            [ -f build.log ] && tail -n 80 build.log
+          } > ci/result.txt
+          cd ci
+          git config --global --add safe.directory '*'
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan results
+          git add result.txt
+          git commit -m "build result for $SHA"
+          git push --force origin results
+          exit "$CODE"
