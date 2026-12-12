@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/ngram-ple-partial-hit",
+  "ref": "feat/df2-ple-prefetch-overlap",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
