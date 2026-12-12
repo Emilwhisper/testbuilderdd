@@ -1,9 +1,9 @@
 {
   "repo": "Emilwhisper/strata-2070",
-  "ref": "feat/mtp-head-screen",
+  "ref": "feat/i8-sm75-tile6",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
-  "note": "full-engine-main-proof",
+  "note": "full-pr9-check",
   "source_subdir": "engine"
 }

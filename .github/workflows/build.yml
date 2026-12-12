@@ -47,7 +47,7 @@ jobs:
           git config --global --add safe.directory '*'
           apt-get update -qq && apt-get install -y -qq ccache ninja-build cmake git >apt.log 2>&1
           export CCACHE_DIR=/root/.ccache
-          if [ -z "${{ steps.req.outputs.cmake_args }}" ]; then
+          if [ -z "${{ steps.req.outputs.cmake_args }}" ] && [ "${{ steps.req.outputs.source_subdir }}" = "engine" ]; then
             cmake -S src/engine --preset cuda-compile -B build "-DCMAKE_CUDA_ARCHITECTURES=${{ steps.req.outputs.cuda_arch }}" -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_CUDA_COMPILER_LAUNCHER=ccache >configure.log 2>&1
           else
             cmake -S src/${{ steps.req.outputs.source_subdir }} -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=${{ steps.req.outputs.cuda_arch }} -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_CUDA_COMPILER_LAUNCHER=ccache ${{ steps.req.outputs.cmake_args }} >configure.log 2>&1
