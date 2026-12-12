@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/df2-ple-prefetch-overlap",
+  "ref": "turing-8gb-wins",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
