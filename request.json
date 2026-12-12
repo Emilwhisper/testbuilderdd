@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/admit-clamp",
+  "ref": "feat/ram-budget-gguf-args",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
