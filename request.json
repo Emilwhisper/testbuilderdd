@@ -1,6 +1,6 @@
 {
   "repo": "Emilwhisper/strata-2070",
-  "ref": "feat/pf-fused-w8",
+  "ref": "feat/gdn-tc-scan-turing",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
