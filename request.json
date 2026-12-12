@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/filetier-iopf-recheck",
+  "ref": "feat/lomina-21-22",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
