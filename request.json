@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/win-ple-unlock-trim",
+  "ref": "feat/filetier-recheck-lookahead",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
