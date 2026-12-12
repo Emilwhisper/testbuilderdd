@@ -45,7 +45,7 @@ jobs:
         run: |
           set +e
           git config --global --add safe.directory '*'
-          apt-get update -qq && apt-get install -y -qq ccache ninja-build cmake >apt.log 2>&1
+          apt-get update -qq && apt-get install -y -qq ccache ninja-build cmake git >apt.log 2>&1
           export CCACHE_DIR=/root/.ccache
           cmake -S src -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=${{ steps.req.outputs.cuda_arch }} -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_CUDA_COMPILER_LAUNCHER=ccache ${{ steps.req.outputs.cmake_args }} >configure.log 2>&1
           cfg=$?
@@ -88,6 +88,7 @@ jobs:
             [ -f build.log ] && tail -n 80 build.log
           } > ci/result.txt
           cd ci
+          apt-get install -y -qq git >/dev/null 2>&1
           git config --global --add safe.directory '*'
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
