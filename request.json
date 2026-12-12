@@ -1,6 +1,6 @@
 {
   "repo": "Emilwhisper/strata-2070",
-  "ref": "feat/mtp-conf-cut",
+  "ref": "feat/q4-cpu-grouped-prefill",
   "cuda_arch": "75",
   "cmake_args": "-DQ4LITE_CUDA_ARCH=75",
   "targets": "strata-q4-lite",
