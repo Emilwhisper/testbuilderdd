@@ -2,8 +2,8 @@
   "repo": "Emilwhisper/strata-2070",
   "ref": "main",
   "cuda_arch": "75",
-  "cmake_args": "-DSTRATA_ENABLE_CUDA=ON -DSTRATA_BUILD_TESTS=OFF -DSTRATA_BUILD_INKLING=OFF -DSTRATA_BUILD_INKLING2=OFF",
+  "cmake_args": "-DQ4LITE_CUDA_ARCH=75",
   "targets": "strata-q4-lite",
-  "note": "first-build-5",
-  "source_subdir": "engine"
+  "note": "first-build-6",
+  "source_subdir": "engine/src/q4lite"
 }
