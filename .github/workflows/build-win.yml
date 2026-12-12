@@ -45,7 +45,7 @@ jobs:
         run: |
           set +e
           py -3 --version || python --version
-          STRATA_CMAKE_EXTRA="${{ steps.req.outputs.cmake_args }}" ARCHS="${{ steps.req.outputs.archs }}" SHAPE="${{ steps.req.outputs.shape }}" BUILD="$RUNNER_TEMP/strata-build" OUT="$RUNNER_TEMP/strata-out" python tools/packaging/build_cuda_windows.py cuda12 >build.log 2>&1
+          STRATA_CMAKE_EXTRA="${{ steps.req.outputs.cmake_args }}" ARCHS="${{ steps.req.outputs.archs }}" SHAPE="${{ steps.req.outputs.shape }}" BUILD="$RUNNER_TEMP/strata-build" OUT="$RUNNER_TEMP/strata-out" python src/tools/packaging/build_cuda_windows.py cuda12 >build.log 2>&1
           echo "$?" > "$RUNNER_TEMP/build_exit"
           echo "1" > "$RUNNER_TEMP/configure_exit"
           tail -n 30 build.log || true
