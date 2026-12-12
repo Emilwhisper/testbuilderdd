@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/strata8gb-c1-ramgate",
+  "ref": "feat/strata8gb-plereader-c2",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
