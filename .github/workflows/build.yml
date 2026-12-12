@@ -87,15 +87,16 @@ jobs:
             echo "--- build.log tail ---"
             [ -f build.log ] && tail -n 80 build.log
           } > ci/result.txt
-          cd ci
+          mkdir -p "$RUNNER_TEMP/results-repo"
+          cp ci/result.txt "$RUNNER_TEMP/results-repo/result.txt"
+          cd "$RUNNER_TEMP/results-repo"
           apt-get install -y -qq git >/dev/null 2>&1
-          git config --global --add safe.directory '*'
+          git init -q
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan results
           git add result.txt
-          git commit -m "build result for $SHA"
-          git push --force origin results >push.log 2>&1
+          git commit -q -m "build result for $SHA"
+          git push --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:results >push.log 2>&1
           push_exit=$?
           cat push.log
           echo "push_exit=$push_exit"
