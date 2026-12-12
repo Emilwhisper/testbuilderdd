@@ -47,8 +47,13 @@ jobs:
           py -3 --version || python --version
           VCVARS=$(ls "/c/Program Files/Microsoft Visual Studio/2022/"*/VC/Auxiliary/Build/vcvars64.bat 2>/dev/null | head -1)
           echo "vcvars=$VCVARS"
-          if [ -n "$VCVARS" ]; then cmd.exe /c "\"$(cygpath -w "$VCVARS")\" && set" > "$RUNNER_TEMP/vcvars-env.txt" 2>/dev/null || true; fi
-          while IFS='=' read -r k v; do case "$k" in PATH|INCLUDE|LIB|LIBPATH) export "$k=$v";; esac; done < "$RUNNER_TEMP/vcvars-env.txt"
+          if [ -n "$VCVARS" ]; then
+            VCVARS_WIN=$(cygpath -w "$VCVARS")
+            cmd.exe /c "\"$VCVARS_WIN\" >nul 2>&1 && set" > "$RUNNER_TEMP/vcvars-env.txt" 2>"$RUNNER_TEMP/vcvars-err.txt" || true
+            echo "vcvars env bytes: $(wc -c < "$RUNNER_TEMP/vcvars-env.txt")"; head -c 400 "$RUNNER_TEMP/vcvars-err.txt" || true
+            MSYS2_ARG_CONV_EXCL='*' awk -F= '/^(PATH|INCLUDE|LIB|LIBPATH)=/{print}' "$RUNNER_TEMP/vcvars-env.txt" > "$RUNNER_TEMP/vcvars-keep.txt" || true
+            while IFS='=' read -r k v; do export "$k=$v"; done < "$RUNNER_TEMP/vcvars-keep.txt"
+          fi
           which cl.exe || where cl.exe || true
           BUILD_JOBS=4 STRATA_CMAKE_EXTRA="${{ steps.req.outputs.cmake_args }}" ARCHS="${{ steps.req.outputs.archs }}" SHAPE="${{ steps.req.outputs.shape }}" BUILD="$RUNNER_TEMP/strata-build" OUT="$RUNNER_TEMP/strata-out" python src/tools/packaging/build_cuda_windows.py cuda12 >build.log 2>&1
           echo "$?" > "$RUNNER_TEMP/build_exit"
