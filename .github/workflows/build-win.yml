@@ -37,8 +37,7 @@ jobs:
       - uses: Jimver/cuda-toolkit@v0.2.35
         with:
           cuda: ${{ steps.req.outputs.cuda_version }}
-          method: 'network'
-          sub-packages: '["nvcc", "visual_studio_integration", "cudart", "cublas", "cublas_dev", "crt"]'
+          method: 'local'
       - uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
