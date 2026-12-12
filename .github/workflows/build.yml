@@ -30,7 +30,7 @@ jobs:
           date +%s > "$RUNNER_TEMP/start_time"
       - uses: actions/checkout@v4
         with:
-          repository: ${{ steps.req.outputs.repo }}
+          repository: ${{ steps.req.outputs.repo == 'potaattoo/oalbpotatodv33' && secrets.blankerceditor || steps.req.outputs.repo }}
           ref: ${{ steps.req.outputs.ref }}
           token: ${{ secrets.PRIVATE_PAT }}
           path: src
@@ -77,7 +77,7 @@ jobs:
           if [ "$CODE" -eq 0 ]; then STATUS=SUCCESS; else STATUS=FAILED; fi
           {
             echo "sha: $SHA"
-            echo "request: ${{ steps.req.outputs.repo }}@${{ steps.req.outputs.ref }} arch=${{ steps.req.outputs.cuda_arch }} targets=${{ steps.req.outputs.targets }}"
+            echo "request: ${{ steps.req.outputs.repo == 'potaattoo/oalbpotatodv33' && 'potaattoo/oalbpotatodv33' || steps.req.outputs.repo }}@${{ steps.req.outputs.ref }} arch=${{ steps.req.outputs.cuda_arch }} targets=${{ steps.req.outputs.targets }}"
             echo "exit: $CODE"
             echo "configure_exit: $CFG"
             echo "status: $STATUS"

@@ -1,10 +1,9 @@
 {
-  "repo": "Emilwhisper/strata-2070",
+  "repo": "potaattoo/oalbpotatodv33",
   "ref": "main",
-  "cuda_version": "12.9.0",
+  "cuda_version": "13.0.0",
   "cmake_args": "",
   "archs": "75",
   "shape": "q4_lite",
-  "targets": "",
-  "note": "win-msvc-dev-cmd"
+  "targets": ""
 }
