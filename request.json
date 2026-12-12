@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/arena-largepage-chunk",
+  "ref": "feat/ple-reader-reopen",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
