@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/l3prefetch-ready-hardening",
+  "ref": "feat/strata8gb-51-workers",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
