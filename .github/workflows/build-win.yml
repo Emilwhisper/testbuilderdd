@@ -25,7 +25,7 @@ jobs:
         id: req
         shell: bash
         run: |
-          for k in repo ref cuda_version cmake_args archs shape targets build_jobs; do echo "$k=$(python -c "import json,sys;print(json.load(open('ci/request-win.json')).get(sys.argv[1],'') or '')" "$k")" >> "$GITHUB_OUTPUT"; done
+          for k in repo ref cuda_version cmake_args archs shape targets build_jobs build_no; do echo "$k=$(python -c "import json,sys;print(json.load(open('ci/request-win.json')).get(sys.argv[1],'') or '')" "$k")" >> "$GITHUB_OUTPUT"; done
           date +%s > "$RUNNER_TEMP/start_time"
       - uses: actions/checkout@v4
         with:
@@ -106,6 +106,7 @@ jobs:
           {
             echo "sha: $SHA"
             echo "request: ${{ steps.req.outputs.repo == 'potaattoo/oalbpotatodv33' && 'potaattoo/oalbpotatodv33' || steps.req.outputs.repo }}@${{ steps.req.outputs.ref }} cuda=${{ steps.req.outputs.cuda_version }} archs=${{ steps.req.outputs.archs }} shape=${{ steps.req.outputs.shape }}"
+            echo "build_id: ${{ env.BUILD_ID || 'unset' }} src_sha: $(git -C src rev-parse HEAD 2>/dev/null || echo unknown)"
             echo "exit: $CODE"
             echo "status: $STATUS"
             echo "duration_s: $DUR"
@@ -133,7 +134,13 @@ jobs:
         run: |
           set -e
           OUTDIR="$RUNNER_TEMP/potato-out"
-          ZIP="$RUNNER_TEMP/potatocode-${{ github.sha }}.7z"
+          SRC_SHA=$(git -C src rev-parse HEAD 2>/dev/null || echo unknown)
+          SRC12=$(printf '%s' "$SRC_SHA" | cut -c1-12)
+          BUILD_ID="potatocode-${{ steps.req.outputs.build_no }}-${SRC12}"
+          echo "BUILD_ID=$BUILD_ID" >> "$GITHUB_ENV"
+          echo "src_sha=$SRC_SHA build_id=$BUILD_ID"
+          printf 'build_id=%s\nsrc_sha=%s\nrequest_sha=%s\n' "$BUILD_ID" "$SRC_SHA" "${{ github.sha }}" > "$OUTDIR/BUILD-ID.txt"
+          ZIP="$RUNNER_TEMP/${BUILD_ID}.7z"
           rm -f "$ZIP" "$ZIP.pw"
           PWFILE="$RUNNER_TEMP/.zippw"; printf '%s' "${{ secrets.elkeyisnowere }}" > "$PWFILE"
           7z a -t7z -mhe=on -p"$(cat "$PWFILE")" "$ZIP" "$OUTDIR"/* >zip.log 2>&1 || { cat zip.log; exit 1; }
@@ -148,6 +155,6 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: potatocode-${{ github.sha }}
+          name: ${{ env.BUILD_ID }}
           path: ${{ env.ZIP_PATH }}
           retention-days: 45
