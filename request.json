@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/mtp-head-screen",
+  "ref": "feat/lapilli-rid-stop",
   "cuda_arch": "75",
   "cmake_args": "-DQ4LITE_CUDA_ARCH=75",
   "targets": "strata-q4-lite",
