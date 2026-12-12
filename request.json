@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/serve-quarantine-bstop",
+  "ref": "feat/serve-f6315-toolrepair",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
