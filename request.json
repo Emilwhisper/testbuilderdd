@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/avx2-kq256-rows",
+  "ref": "feat/win-ple-unlock-trim",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
