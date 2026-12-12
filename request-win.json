@@ -6,5 +6,5 @@
   "archs": "75",
   "shape": "q4_lite",
   "targets": "",
-  "note": "scoria-redist-13.0.3"
+  "note": "7z-header-encryption"
 }

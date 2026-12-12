@@ -133,13 +133,17 @@ jobs:
         run: |
           set -e
           OUTDIR="$RUNNER_TEMP/strata-out"
-          ZIP="$RUNNER_TEMP/strata-win-${{ github.sha }}.zip"
+          ZIP="$RUNNER_TEMP/strata-win-${{ github.sha }}.7z"
           rm -f "$ZIP" "$ZIP.pw"
           PWFILE="$RUNNER_TEMP/.zippw"; printf '%s' "${{ secrets.elkeyisnowere }}" > "$PWFILE"
-          7z a -tzip -mem=AES256 -p"$(cat "$PWFILE")" "$ZIP" "$OUTDIR"/* >zip.log 2>&1 || { cat zip.log; exit 1; }
+          7z a -t7z -mhe=on -p"$(cat "$PWFILE")" "$ZIP" "$OUTDIR"/* >zip.log 2>&1 || { cat zip.log; exit 1; }
           rm -f "$PWFILE"
           echo "ZIP_PATH=$ZIP" >> "$GITHUB_ENV"
           ls -lh "$ZIP"
+          echo "--- 7z listing WITHOUT password (filenames must be hidden) ---"
+          7z l "$ZIP" 2>&1 | head -n 20 || true
+          echo "--- 7z listing WITH password (names visible) ---"
+          7z l -p"$(cat "$PWFILE")" "$ZIP" 2>&1 | head -n 40 || true
       - name: upload packaged exe (success only)
         if: success()
         uses: actions/upload-artifact@v4
