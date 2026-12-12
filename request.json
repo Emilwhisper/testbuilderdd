@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/route-resident-256",
+  "ref": "feat/batch-pinpolicy-session-ownership",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
