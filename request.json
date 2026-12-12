@@ -1,6 +1,6 @@
 {
   "repo": "Emilwhisper/strata-2070",
-  "ref": "feat/ple-fuse4",
+  "ref": "feat/echoroute",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
