@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "main",
+  "ref": "feat/mtp-reserve-retune",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
