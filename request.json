@@ -1,9 +1,9 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/q8-packed-pair-9643-9644",
+  "ref": "feat/iq-embed-chunk-9582",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
   "source_subdir": "engine",
-  "note": "sweep5 ##96 attempt1"
+  "note": "sweep5 ##97 attempt1"
 }
