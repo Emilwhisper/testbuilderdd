@@ -1,9 +1,9 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/bf16-tc-greedy-nondet-9397",
+  "ref": "feat/prefill-chunk-log-9403",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
   "source_subdir": "engine",
-  "note": "sweep5 ##89 attempt1"
+  "note": "sweep5 ##90 attempt1"
 }
