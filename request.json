@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/mtp-reserve-retune",
+  "ref": "feat/admit-clamp",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
