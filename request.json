@@ -1,6 +1,6 @@
 {
-  "repo": "potaattoo/oalbpotatodv33",
-  "ref": "rope-table-skip",
+  "repo": "Emilwhisper/strata-2070",
+  "ref": "feat/pf-fused-turing-downs",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
