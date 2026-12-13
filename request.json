@@ -1,9 +1,9 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/gemm-w16-parity-9159",
+  "ref": "feat/sm75-iq-down-8970",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
   "source_subdir": "engine",
-  "note": "sweep5 ##85 attempt1"
+  "note": "sweep5 ##86 attempt1"
 }
