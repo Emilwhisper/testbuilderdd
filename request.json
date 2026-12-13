@@ -1,6 +1,6 @@
 {
   "repo": "Emilwhisper/strata-2070",
-  "ref": "feat/pf-fused-turing-downs",
+  "ref": "feat/pf-fused-w8",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
