@@ -1,9 +1,9 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "main",
+  "ref": "feat/usage-percent-9414",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
   "source_subdir": "engine",
-  "note": "final"
+  "note": "sweep5 ##80 attempt1"
 }
