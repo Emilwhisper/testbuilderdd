@@ -1,9 +1,8 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/sm75-short-chunk-8735",
+  "ref": "rope-table-skip",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
-  "source_subdir": "engine",
-  "note": "sweep5 #84 attempt1"
+  "source_subdir": "engine"
 }
