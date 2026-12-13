@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/serve-f6315-toolrepair",
+  "ref": "sync/upstream-0.2.30",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
