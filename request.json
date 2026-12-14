@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/kvgrow-8750-floor",
+  "ref": "feat/l3prefetch-ready-hardening",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
