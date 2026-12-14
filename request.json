@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/bitplane-bypass-fix",
+  "ref": "feat/arena-largepage-chunk",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
