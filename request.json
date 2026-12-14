@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/iq-embed-chunk-9582",
+  "ref": "feat/doorbell-graph-9342",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
