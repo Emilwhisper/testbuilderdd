@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/prefill-chunk-log-9403",
+  "ref": "feat/stale-cpu-expert-9584",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
