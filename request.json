@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/kv-expert-starve-5876",
+  "ref": "feat/gdn-rec-tc-8228",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
