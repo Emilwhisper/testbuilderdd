@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/echoroute",
+  "ref": "feat/df2-max-drafts",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
