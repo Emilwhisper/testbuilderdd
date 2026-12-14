@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/stale-cpu-expert-9584",
+  "ref": "feat/ssd-evict-first-9550",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
