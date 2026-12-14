@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/prefill-xscale-pad-128",
+  "ref": "feat/poly-cold-cpu",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
