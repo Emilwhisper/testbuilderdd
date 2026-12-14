@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/df2-suffix-skip",
+  "ref": "feat/df2-vocab-band",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
