@@ -1,10 +1,10 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "main",
+  "ref": "2070-line",
   "cuda_version": "13.0.3",
-  "cmake_args": "",
+  "cmake_args": "-DSTRATA_BUILD_2070=ON",
   "archs": "75",
   "shape": "q4_lite",
   "targets": "",
-  "build_no": "003"
+  "build_no": "004"
 }
