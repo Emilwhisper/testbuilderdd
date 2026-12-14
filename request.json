@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/hc-persist-chunk",
+  "ref": "feat/vram-physical-wddm",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
