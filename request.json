@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/fuse-head-gr-8528",
+  "ref": "feat/hc-persist-chunk",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
