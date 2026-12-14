@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/ssd-evict-first-9550",
+  "ref": "feat/q8-packed-pair-9643-9644",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
