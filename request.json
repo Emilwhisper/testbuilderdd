@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/gdn-tc-scan-turing",
+  "ref": "feat/avx2-scale-broadcast",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
