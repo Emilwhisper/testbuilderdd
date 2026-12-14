@@ -1,6 +1,6 @@
 {
-  "repo": "Emilwhisper/strata-2070",
-  "ref": "feat/pf-fused-w8",
+  "repo": "potaattoo/oalbpotatodv33",
+  "ref": "feat/ple-gather-partial-hit",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
