@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/packed-s8-arena",
+  "ref": "feat/hc-sm-aware",
   "cuda_arch": "75",
   "cmake_args": "-DQ4LITE_CUDA_ARCH=75",
   "targets": "strata-q4-lite",
