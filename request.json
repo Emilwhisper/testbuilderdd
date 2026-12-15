@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/pf-fused-w8",
+  "ref": "feat/gdn-tc-scan-turing",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
