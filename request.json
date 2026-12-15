@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/q8-v70-sm75",
+  "ref": "feat/prefill-xscale-pad-128",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
