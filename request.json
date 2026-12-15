@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "feat/poly-mtp-cum",
+  "ref": "e18/pr28-serve-union",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
