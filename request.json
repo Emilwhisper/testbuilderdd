@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "e18/pr28-serve-union",
+  "ref": "48210d48f997eec226806121496135a4752f32a2",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
