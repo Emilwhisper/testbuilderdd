@@ -669,6 +669,39 @@ jobs:
           pattern: variant-*-result
           path: ${{ runner.temp }}/variant-results
           merge-multiple: false
+      - name: CUDA toolkit (redistributable archives, 13.0.3) for binary_deps bundling
+        shell: python
+        run: |
+          import hashlib, json, os, shutil, urllib.request, zipfile
+          from pathlib import Path
+          base = "https://developer.download.nvidia.com/compute/cuda/redist/"
+          version = "13.0.3"
+          parts = ["cuda_cccl", "cuda_crt", "cuda_cudart", "cuda_nvcc", "libnvvm", "cuda_nvtx", "cuda_profiler_api", "cuda_nvml_dev",
+                   "libcublas", "libnvjitlink"]
+          root = Path("C:/cuda-" + version)
+          work = Path(os.environ["RUNNER_TEMP"]) / "cuda-redist"
+          work.mkdir(parents=True, exist_ok=True)
+          with urllib.request.urlopen(base + "redistrib_%s.json" % version) as r:
+              manifest = json.load(r)
+          for name in parts:
+              entry = manifest[name]["windows-x86_64"]
+              archive = work / Path(entry["relative_path"]).name
+              print("%s %s" % (name, manifest[name]["version"]), flush=True)
+              urllib.request.urlretrieve(base + entry["relative_path"], archive)
+              digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+              if digest != entry["sha256"]:
+                  raise SystemExit("%s: sha256 %s, the manifest says %s" % (archive.name, digest, entry["sha256"]))
+              with zipfile.ZipFile(archive) as z:
+                  z.extractall(work / "x")
+              (top,) = (work / "x").iterdir()
+              shutil.copytree(top, root, dirs_exist_ok=True)
+              shutil.rmtree(work / "x")
+              archive.unlink()
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write("CUDA_PATH=%s\nCUDA_PATH_V13_0=%s\n" % (root, root))
+          with open(os.environ["GITHUB_PATH"], "a", encoding="utf-8") as path:
+              path.write(str(root / "bin") + "\n")
+              path.write(str(root / "bin" / "x64") + "\n")
       - name: assemble combined stage + package once + verify
         id: pkg
         if: ${{ needs['build-variants'].result == 'success' }}
