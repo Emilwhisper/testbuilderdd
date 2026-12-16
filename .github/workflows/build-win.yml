@@ -14,7 +14,361 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      build_no: ${{ steps.plan.outputs.build_no }}
+      packager_ref: ${{ steps.plan.outputs.packager_ref }}
+      repo: ${{ steps.plan.outputs.repo }}
+      start_ts: ${{ steps.plan.outputs.start_ts }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ci
+      - name: parse + validate request-win.json -> variant matrix
+        id: plan
+        shell: bash
+        run: |
+          python3 - <<'PYEOF'
+          """prep-side parser/validator for the build-variants request schema (B4).
+
+          Reads request-win.json, decides legacy vs variants mode, validates the variant
+          subset (B1 design rules E1-E9 + legacy back-compat), and emits GITHUB_OUTPUT
+          key=value lines:
+
+            mode=legacy|variants
+            matrix={"include":[...]}      # variants: dynamic matrix; legacy: {"include":[]}
+            build_no=<str>
+            packager_ref=<git ref>        # stock ref if main requested, else first variant ref
+            repo=<owner/repo>
+            start_ts=<epoch seconds>
+
+          Legacy mode (no "variants" key, or variants:null) is a pass-through router: it
+          emits mode=legacy and does NOT apply the new E1-E9 checks, so the unchanged
+          single build job keeps today's behaviour exactly (including its own checkout
+          failure + FAILED result.txt publication). A syntactically unparseable request
+          cannot be routed at all -> main() exits 1 (B1 D6: prep failure publishes nothing).
+
+          Variants mode is strict: any E1-E9 / schema error raises PlanError -> prep fails
+          fast on ubuntu before any Windows VM is provisioned.
+
+          The same plan() is unit-tested by test_parser.py; the body of this file is
+          inlined into the prep job's `python3 - <<'PYEOF'` heredoc in build-win.yml.
+          No third-party dependencies (stdlib only).
+          """
+          from __future__ import annotations
+
+          import json
+          import os
+          import re
+          import sys
+          import time
+
+          KNOWN_REFS = ("main", "2070-line")
+          # Shared/auxiliary stems that no variant exe may impersonate (B1 rule 6 / E3).
+          RESERVED_ALWAYS = {"strata-vision", "strata_kq", "strata-q4-lite"}
+          # The f27 sibling shell stem (hyphenated) is reserved even when the sibling is
+          # not built in v1, so a variant can never alias it. Note the renamed MAIN engine
+          # "strata2070" (no hyphen) is a different filename and is allowed.
+          DEFAULT_SIBLING_STEM = "strata-2070"
+          # B1 rule 4 / build_cuda_windows.py _SIBLING_NAME_RE: first char alnum, then word/./+/-
+          NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.+-]*$")
+          # Per-variant or global cmake opt-in / rename of the sibling shell:
+          #   -DSTRATA_BUILD_2070=ON  -DSTRATA_2070_EXE_NAME=<stem>   or env STRATA_2070_EXE_NAME=<stem>
+          SIBLING_RENAME_RE = re.compile(r"(?:-DSTRATA_2070_EXE_NAME=|STRATA_2070_EXE_NAME=)([A-Za-z0-9_.+-]+)")
+
+
+          class PlanError(Exception):
+              """A request validation failure (E1-E9 or schema). Message is workflow-safe."""
+
+
+          def _effective_cmake(entry: dict, global_cmake: str) -> str:
+              """Per-variant cmake_args overrides the global cmake_args for that row only."""
+              if isinstance(entry, dict) and "cmake_args" in entry and isinstance(entry["cmake_args"], str):
+                  return entry["cmake_args"]
+              return global_cmake if isinstance(global_cmake, str) else ""
+
+
+          def plan(data, now_ts=None):
+              """Return (outputs:dict[str,str], warnings:list[str]) or raise PlanError."""
+              if not isinstance(data, dict):
+                  raise PlanError("request-win.json top level must be a JSON object")
+
+              repo = data.get("repo") or ""
+              build_no = str(data.get("build_no") or "")
+              global_cmake = data.get("cmake_args") or ""
+              archs = str(data.get("archs") or "")
+              shape = str(data.get("shape") or "")
+              top_ref = data.get("ref")
+              top_ref_s = top_ref.strip() if isinstance(top_ref, str) and top_ref.strip() else ""
+
+              beta_ref = data.get("beta_ref")
+              if isinstance(beta_ref, str) and beta_ref.strip():
+                  beta_ref = beta_ref.strip()
+              else:
+                  beta_ref = None
+
+              variants = data.get("variants", None)  # absent key OR explicit null => None => legacy
+              ts = str(int(now_ts if now_ts is not None else time.time()))
+
+              # ---------------- legacy mode (B1 rule 1 / back-compat) ----------------
+              if variants is None:
+                  # Pass-through. matrix is a valid empty include list: the build-variants
+                  # and merge jobs are skipped for legacy, and fromJSON("{"include":[]}")
+                  # is valid regardless. The legacy `build` job is gated on mode==legacy.
+                  return {
+                      "mode": "legacy",
+                      "matrix": json.dumps({"include": []}, separators=(",", ":")),
+                      "build_no": build_no,
+                      "packager_ref": top_ref_s,
+                      "repo": repo,
+                      "start_ts": ts,
+                  }, []
+
+              # ---------------- variants mode ----------------
+              if not isinstance(variants, list):
+                  raise PlanError("E6: variants must be a list (got %s)" % type(variants).__name__)
+              if len(variants) == 0:
+                  raise PlanError("E5: variants: [] is empty (at least one variant is required)")
+              if not repo:
+                  raise PlanError("repo is required (the src checkout needs potaattoo/oalbpotatodv33 or a fork owner/repo)")
+
+              # Sibling stems reserved across the whole request. Default stem always
+              # reserved; any cmake opt-in rename (global or per-variant) adds its stem.
+              sibling_stems = {DEFAULT_SIBLING_STEM}
+              sibling_stems.update(SIBLING_RENAME_RE.findall(global_cmake or ""))
+
+              rows = []
+              seen_names = set()
+              seen_names_lower = set()   # Windows/macOS are case-insensitive filesystems
+              seen_refs = set()
+              variant_refs = []
+
+              for idx, entry in enumerate(variants):
+                  where = "variants[%d]" % idx
+                  if not isinstance(entry, dict):
+                      raise PlanError("E7: %s must be an object with ref and name (got %s)"
+                                      % (where, type(entry).__name__))
+
+                  ref = entry.get("ref")
+                  name = entry.get("name")
+                  if not isinstance(ref, str) or not ref.strip():
+                      raise PlanError("E7: %s.ref must be a non-empty string" % where)
+                  ref = ref.strip()
+                  if not isinstance(name, str) or not name.strip():
+                      raise PlanError("E7: %s.name must be a non-empty string" % where)
+                  name = name.strip()
+                  if "cmake_args" in entry and not isinstance(entry["cmake_args"], str):
+                      raise PlanError("%s.cmake_args must be a string when given" % where)
+
+                  # E8: exe-stem syntax (B1 rule 4)
+                  if not NAME_RE.fullmatch(name):
+                      raise PlanError("E8: %r is not a valid exe name (start alnum; then letters/digits/_ . - +)" % name)
+
+                  eff_cmake = _effective_cmake(entry, global_cmake)
+                  sibling_stems.update(SIBLING_RENAME_RE.findall(eff_cmake or ""))
+
+                  # E2: duplicate names (exact, and case-insensitive for Windows colliding files)
+                  if name in seen_names:
+                      raise PlanError("E2: duplicate variant name: %s" % name)
+                  if name.lower() in seen_names_lower:
+                      raise PlanError("E2: variant name %r differs only in case from another; Windows cannot hold both exes" % name)
+                  seen_names.add(name)
+                  seen_names_lower.add(name.lower())
+
+                  # E9: duplicate ref
+                  if ref in seen_refs:
+                      raise PlanError("E9: duplicate ref: %s" % ref)
+                  seen_refs.add(ref)
+                  variant_refs.append(ref)
+
+                  # ref resolution (B1 rule 7, E1/E4). Existence of the git object itself is
+                  # still proven by actions/checkout; here we only validate the schema.
+                  ref_known = ref in KNOWN_REFS or (beta_ref is not None and ref == beta_ref)
+                  if not ref_known:
+                      if beta_ref is None:
+                          raise PlanError(
+                              "E1: missing beta_ref: variant ref %r is not main/2070-line; "
+                              "set beta_ref to the beta tag/branch (or use main/2070-line)" % ref)
+                      raise PlanError(
+                          "E4: unknown ref: %r (not main, 2070-line, or beta_ref %r)" % (ref, beta_ref))
+
+                  rows.append({"name": name, "ref": ref, "cmake_args": eff_cmake})
+
+              # Reserved-name checks (B1 rule 6 / E3), after all sibling renames collected.
+              # NOTE on an internal B1 inconsistency: rule 6/E3 literally list "strata" as
+              # always reserved, but the B1 canonical mapping + example + decision D2 all
+              # require the stock main variant to own strata.exe ({ref:main,name:strata}).
+              # Resolution: "strata" is reserved for NON-main refs only; main may (and by
+              # default does) use it. This keeps strata.exe uniquely owned by stock.
+              # Windows/macOS stage filesystems are case-insensitive: E3 reserved/stem/stock
+              # comparisons fold case, matching the E2 duplicate check (name.lower()) and B3.
+              reserved_always_lower = {s.lower() for s in RESERVED_ALWAYS}
+              sibling_stems_lower = {s.lower() for s in sibling_stems}
+              for r in rows:
+                  name, ref = r["name"], r["ref"]
+                  name_l = name.lower()
+                  if name_l in reserved_always_lower:
+                      raise PlanError("E3: variant name %s is reserved (shared/auxiliary file: vision/kq/q4lite)" % name)
+                  if name_l in sibling_stems_lower:
+                      raise PlanError(
+                          "E3: variant name %r collides with the sibling shell stem %r; "
+                          "rename the variant exe or the sibling (STRATA_2070_EXE_NAME)" % (name, name))
+                  if name_l == "strata" and ref != "main":
+                      raise PlanError(
+                          "E3: variant name 'strata' is reserved for the stock main ref (got ref %r); "
+                          "a non-stock engine must be staged under its own stem (e.g. strata2070)" % ref)
+
+              # D1/D2 packager: stock if requested else the first requested variant.
+              packager_ref = "main" if any(r["ref"] == "main" for r in rows) else rows[0]["ref"]
+
+              include = []
+              for r in rows:
+                  include.append({
+                      "name": r["name"],
+                      "ref": r["ref"],
+                      "cmake_args": r["cmake_args"],
+                      "archs": archs,
+                      "shape": shape,
+                      "repo": repo,
+                      "packager": "true" if r["ref"] == packager_ref else "false",
+                  })
+
+              warnings = []
+              # B1 back-compat: with variants present the top-level ref is ignored; warn if
+              # it names a ref no variant builds (stale request). If it matches a variant
+              # ref (the common consistent case, e.g. top ref "main" + a main variant), stay quiet.
+              if top_ref_s and top_ref_s not in variant_refs:
+                  warnings.append(
+                      "top-level 'ref'=%r is ignored when 'variants' is present (no variant uses it); "
+                      "remove it to silence this stale-request warning" % top_ref_s)
+
+              return {
+                  "mode": "variants",
+                  "matrix": json.dumps({"include": include}, separators=(",", ":")),
+                  "build_no": build_no,
+                  "packager_ref": packager_ref,
+                  "repo": repo,
+                  "start_ts": ts,
+              }, warnings
+
+
+          def _emit(outputs, warnings, out_fp):
+              for w in warnings:
+                  print("::warning::" + w, file=sys.stderr)
+                  print("warning: " + w, file=sys.stderr)
+              text = "".join("%s=%s\n" % (k, v) for k, v in outputs.items())
+              if out_fp:
+                  with open(out_fp, "a", encoding="utf-8") as f:
+                      f.write(text)
+              else:
+                  # No GITHUB_OUTPUT (local direct run with no argv[2]): print for inspection.
+                  sys.stdout.write(text)
+
+
+          def main(argv) -> int:
+              req_path = argv[1] if len(argv) > 1 else "ci/request-win.json"
+              out_path = argv[2] if len(argv) > 2 else os.environ.get("GITHUB_OUTPUT")
+
+              try:
+                  with open(req_path, "r", encoding="utf-8") as f:
+                      data = json.load(f)
+              except (OSError, json.JSONDecodeError) as e:
+                  # Unparseable / missing request: cannot route legacy vs variants. D6:
+                  # prep fails, no result.txt publication; the prep log is the diagnostic.
+                  print("::error::cannot read/parse %s: %s" % (req_path, e), file=sys.stderr)
+                  print("ERROR: cannot read/parse %s: %s" % (req_path, e), file=sys.stderr)
+                  return 1
+
+              try:
+                  outputs, warnings = plan(data)
+              except PlanError as e:
+                  print("::error::" + str(e), file=sys.stderr)
+                  print("ERROR: " + str(e), file=sys.stderr)
+                  return 1
+
+              _emit(outputs, warnings, out_path)
+              print("prep plan: mode=%s variants=%s packager_ref=%s build_no=%s"
+                    % (outputs["mode"],
+                       len(json.loads(outputs["matrix"]).get("include", [])),
+                       outputs["packager_ref"], outputs["build_no"]),
+                    file=sys.stderr)
+              return 0
+
+
+          if __name__ == "__main__":
+              sys.exit(main(sys.argv))
+          PYEOF
+      - name: probe variant refs for B3 stage-only capability (fast-fail before Windows)
+        if: ${{ steps.plan.outputs.mode == 'variants' }}
+        shell: bash
+        env:
+          MATRIX_JSON: ${{ steps.plan.outputs.matrix }}
+          PACKAGER_REF: ${{ steps.plan.outputs.packager_ref }}
+          EFFECTIVE_REPO: ${{ steps.plan.outputs.repo == 'potaattoo/oalbpotatodv33' && secrets.blankerceditor || steps.plan.outputs.repo }}
+          TOKEN: ${{ secrets.PRIVATE_PAT }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PYEOF'
+          import json, os, sys, urllib.request, urllib.parse, urllib.error
+          matrix = json.loads(os.environ["MATRIX_JSON"])
+          inc = matrix.get("include", matrix if isinstance(matrix, list) else [])
+          eff_repo = os.environ.get("EFFECTIVE_REPO") or ""
+          token = os.environ.get("TOKEN", "")
+          packager_ref = os.environ.get("PACKAGER_REF", "")
+          refs = []
+          for row in inc:
+              ref = (row or {}).get("ref")
+              if ref and ref not in refs:
+                  refs.append(ref)
+          if packager_ref and packager_ref not in refs:
+              refs.append(packager_ref)
+          MARKER = "STRATA_STAGE_ONLY"
+          BCW = "tools/packaging/build_cuda_windows.py"
+          missing, errors = [], []
+          for ref in refs:
+              url = ("https://api.github.com/repos/%s/contents/%s?ref=%s"
+                     % (eff_repo, BCW, urllib.parse.quote(ref, safe="")))
+              req = urllib.request.Request(url, headers={
+                  "Authorization": "Bearer " + token,
+                  "Accept": "application/vnd.github.raw+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+              })
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as resp:
+                      body = resp.read().decode("utf-8", "replace")
+              except urllib.error.HTTPError as e:
+                  detail = e.read().decode("utf-8", "replace")[:300]
+                  errors.append("%s@%s HTTP %s (%s)" % (BCW, ref, e.code, detail))
+                  print("::error::capability probe: cannot fetch %s at ref %r from %s: HTTP %s"
+                        % (BCW, ref, eff_repo, e.code))
+                  continue
+              except Exception as e:  # network / DNS / timeout
+                  errors.append("%s@%s: %r" % (BCW, ref, e))
+                  print("::error::capability probe: network error fetching %s@%s: %r" % (BCW, ref, e))
+                  continue
+              if MARKER not in body:
+                  missing.append(ref)
+                  print("::error::ref %r %s lacks %s (pre-B3 build_cuda_windows.py)." % (ref, BCW, MARKER))
+          if errors or missing:
+              if missing:
+                  print("::error::B3 stage-only contract (%s + package-info.json) is MISSING on refs: %s. "
+                        "The variants pipeline cannot go green until feat/build-variants-tools-r2 (17afe6c91) "
+                        "or its landed equivalent is pushed/merged to every built ref, and the packager ref's "
+                        "package_engine.py supports the merge flags. Failing fast on ubuntu BEFORE Windows legs."
+                        % (MARKER, ", ".join(missing)))
+              if errors:
+                  print("::error::probe fetch errors (check PRIVATE_PAT / blankerceditor fork-switch and ref names): "
+                        + "; ".join(errors))
+              sys.exit(1)
+          print("capability probe OK: %s present on refs: %s" % (MARKER, ", ".join(refs)))
+          PYEOF
   build:
+    needs: prep
+    if: ${{ needs.prep.outputs.mode == 'legacy' }}
     runs-on: windows-2022
     timeout-minutes: 340
     steps:
@@ -123,7 +477,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add result.txt
           git commit -q -m "build result for $SHA"
-          git push --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:results-win >push.log 2>&1
+          git push --force "https://x-access-token:***@github.com/${{ github.repository }}.git" HEAD:results-win >push.log 2>&1
           push_exit=$?
           cat push.log
           [ "$push_exit" -ne 0 ] && exit "$push_exit"
@@ -153,6 +507,562 @@ jobs:
           7z l -p"$(cat "$PWFILE")" "$ZIP" 2>&1 | head -n 40 || true
       - name: upload packaged exe (success only)
         if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BUILD_ID }}
+          path: ${{ env.ZIP_PATH }}
+          retention-days: 45
+
+  build-variants:
+    needs: prep
+    if: ${{ needs.prep.outputs.mode == 'variants' }}
+    runs-on: windows-2022
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prep.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repo == 'potaattoo/oalbpotatodv33' && secrets.blankerceditor || matrix.repo }}
+          ref: ${{ matrix.ref }}
+          token: ${{ secrets.PRIVATE_PAT }}
+          path: src
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: CUDA toolkit (redistributable archives, 13.0.3)
+        shell: python
+        run: |
+          import hashlib, json, os, shutil, urllib.request, zipfile
+          from pathlib import Path
+          base = "https://developer.download.nvidia.com/compute/cuda/redist/"
+          version = "13.0.3"
+          parts = ["cuda_cccl", "cuda_crt", "cuda_cudart", "cuda_nvcc", "libnvvm", "cuda_nvtx", "cuda_profiler_api", "cuda_nvml_dev",
+                   "libcublas", "libnvjitlink"]
+          root = Path("C:/cuda-" + version)
+          work = Path(os.environ["RUNNER_TEMP"]) / "cuda-redist"
+          work.mkdir(parents=True, exist_ok=True)
+          with urllib.request.urlopen(base + "redistrib_%s.json" % version) as r:
+              manifest = json.load(r)
+          for name in parts:
+              entry = manifest[name]["windows-x86_64"]
+              archive = work / Path(entry["relative_path"]).name
+              print("%s %s" % (name, manifest[name]["version"]), flush=True)
+              urllib.request.urlretrieve(base + entry["relative_path"], archive)
+              digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+              if digest != entry["sha256"]:
+                  raise SystemExit("%s: sha256 %s, the manifest says %s" % (archive.name, digest, entry["sha256"]))
+              with zipfile.ZipFile(archive) as z:
+                  z.extractall(work / "x")
+              (top,) = (work / "x").iterdir()
+              shutil.copytree(top, root, dirs_exist_ok=True)
+              shutil.rmtree(work / "x")
+              archive.unlink()
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write("CUDA_PATH=%s\nCUDA_PATH_V13_0=%s\n" % (root, root))
+          with open(os.environ["GITHUB_PATH"], "a", encoding="utf-8") as path:
+              path.write(str(root / "bin") + "\n")
+              path.write(str(root / "bin" / "x64") + "\n")
+          for sub in ("bin", "bin/x64", "lib/x64", "nvvm/bin"):
+              d = root / sub
+              print(sub + ": " + (" ".join(sorted(p.name for p in d.iterdir())[:40]) if d.is_dir() else "(none)"))
+      - name: Ninja
+        run: python -m pip install ninja
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - uses: jwlawson/actions-setup-cmake@v2
+        with:
+          cmake-version: '3.30.0'
+      - name: configure + build one variant (stage-only; failure sets the leg status after diagnostics)
+        shell: bash
+        run: |
+          set +e
+          py -3 --version || python --version
+          command -v ninja >/dev/null 2>&1 || choco install ninja -y --no-progress >choco.log 2>&1 || true
+          where cl.exe || where cl || true
+          cmake --version || true
+          git -C src rev-parse HEAD > "$RUNNER_TEMP/sha.txt" 2>/dev/null || echo unknown > "$RUNNER_TEMP/sha.txt"
+          SKIP_VISION=""; PACKAGER_ENV=""
+          if [ "${{ matrix.packager }}" != "true" ]; then SKIP_VISION="STRATA_SKIP_VISION=1"; else PACKAGER_ENV="STRATA_VARIANT_PACKAGER=1"; fi
+          env BUILD_JOBS=3 STRATA_KEEP_SYMBOLS=0 \
+            STRATA_CMAKE_EXTRA="${{ matrix.cmake_args }}" ARCHS="${{ matrix.archs }}" SHAPE="${{ matrix.shape }}" \
+            STRATA_VARIANT_EXE_NAME="${{ matrix.name }}" STRATA_STAGE_ONLY=1 \
+            STRATA_VARIANT_REF="${{ matrix.ref }}" $PACKAGER_ENV $SKIP_VISION \
+            COMMIT="$(cat "$RUNNER_TEMP/sha.txt")" \
+            BUILD="$RUNNER_TEMP/build-${{ matrix.name }}" BUILD_VISION_DIR="$RUNNER_TEMP/vision-${{ matrix.name }}" \
+            SYMBOLS_DIR="$RUNNER_TEMP/symbols-${{ matrix.name }}" OUT="$RUNNER_TEMP/stage-${{ matrix.name }}" \
+            python src/tools/packaging/build_cuda_windows.py cuda13 > "build-${{ matrix.name }}.log" 2>&1
+          CODE=$?
+          echo "$CODE" > "$RUNNER_TEMP/build_exit"
+          echo "1" > "$RUNNER_TEMP/configure_exit"
+          tail -n 30 "build-${{ matrix.name }}.log" || true
+          exit "$CODE"
+      - name: record variant result
+        if: always()
+        shell: bash
+        env:
+          VNAME: ${{ matrix.name }}
+          VREF: ${{ matrix.ref }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/variant-result"
+          python3 - <<'PYEOF'
+          import json, os, pathlib, shutil
+          tmp = pathlib.Path(os.environ["RUNNER_TEMP"])
+          sha_f = tmp / "sha.txt"
+          sha = sha_f.read_text(encoding="utf-8").strip() if sha_f.is_file() else "unknown"
+          exit_f = tmp / "build_exit"
+          exitv = exit_f.read_text(encoding="utf-8").strip() if exit_f.is_file() else "1"
+          rec = {"name": os.environ["VNAME"], "ref": os.environ["VREF"], "sha": sha, "exit": exitv}
+          rdir = tmp / "variant-result"
+          rdir.mkdir(parents=True, exist_ok=True)
+          (rdir / "variant.json").write_text(json.dumps(rec) + "\n", encoding="utf-8")
+          log = pathlib.Path("build-%s.log" % os.environ["VNAME"])
+          if log.is_file():
+              shutil.copy2(log, rdir / "build.log")
+          print("recorded variant result:", rec)
+          PYEOF
+      - name: upload variant stage (build success only)
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: variant-${{ matrix.name }}-stage
+          path: ${{ runner.temp }}/stage-${{ matrix.name }}
+          retention-days: 7
+          if-no-files-found: warn
+      - name: upload variant diagnostics (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: variant-${{ matrix.name }}-result
+          path: ${{ runner.temp }}/variant-result
+          retention-days: 7
+          if-no-files-found: warn
+
+  merge:
+    needs: [prep, build-variants]
+    if: ${{ !cancelled() && needs.prep.outputs.mode == 'variants' && (needs['build-variants'].result == 'success' || needs['build-variants'].result == 'failure') }}
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: ${{ needs.prep.outputs.repo == 'potaattoo/oalbpotatodv33' && secrets.blankerceditor || needs.prep.outputs.repo }}
+          ref: ${{ needs.prep.outputs.packager_ref }}
+          token: ${{ secrets.PRIVATE_PAT }}
+          path: src
+          fetch-depth: 1
+      - name: download variant stages
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: variant-*-stage
+          path: ${{ runner.temp }}/variants
+          merge-multiple: false
+      - name: download variant results
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: variant-*-result
+          path: ${{ runner.temp }}/variant-results
+          merge-multiple: false
+      - name: assemble combined stage + package once + verify
+        id: pkg
+        if: ${{ needs['build-variants'].result == 'success' }}
+        shell: bash
+        env:
+          MATRIX_JSON: ${{ needs.prep.outputs.matrix }}
+          BUILD_NO: ${{ needs.prep.outputs.build_no }}
+          PACKAGER_REF: ${{ needs.prep.outputs.packager_ref }}
+        run: |
+          set -e
+          python3 - <<'PYEOF'
+          import json, os, pathlib, shutil, subprocess, sys, hashlib
+          tmp = pathlib.Path(os.environ["RUNNER_TEMP"])
+          _matrix_obj = json.loads(os.environ["MATRIX_JSON"])
+          # MERGE-0: prep emits the GHA dynamic-matrix object {"include": [...]}; tolerate a bare list too.
+          plan = _matrix_obj.get("include", []) if isinstance(_matrix_obj, dict) else _matrix_obj
+          build_no = os.environ.get("BUILD_NO", "")
+          packager_ref = os.environ.get("PACKAGER_REF", "")
+          variants_root = tmp / "variants"
+          results_root = tmp / "variant-results"
+          Q4LITE = "strata-q4-lite.exe"
+
+          # LOW-5: never use info.ref (a requested ref name) as a sha; validate a real hex sha.
+          import re as _sha_re
+          _SHA_RE = _sha_re.compile(r"^[0-9a-fA-F]{7,64}$")
+          def sha_or_empty(*cands):
+              for c in cands:
+                  if isinstance(c, str):
+                      c = c.strip()
+                      if _SHA_RE.fullmatch(c):   # rejects ref names, "unknown", "", and non-hex tags
+                          return c
+              return ""
+
+          def find_stage(name):
+              d = variants_root / ("variant-%s-stage" % name)
+              if d.is_dir():
+                  return d
+              hits = sorted(variants_root.glob("variant-*%s-stage" % name))
+              if hits:
+                  return hits[0]
+              raise SystemExit("missing stage artifact for variant %r under %s" % (name, variants_root))
+
+          def find_result(name):
+              p = results_root / ("variant-%s-result" % name) / "variant.json"
+              if p.is_file():
+                  return json.loads(p.read_text(encoding="utf-8"))
+              hits = list(results_root.glob("variant-*%s-result/variant.json" % name))
+              if hits:
+                  return json.loads(hits[0].read_text(encoding="utf-8"))
+              return {}
+
+          rows = []
+          for r in plan:
+              name = r["name"]
+              sd = find_stage(name)
+              info_p = sd / "package-info.json"
+              if not info_p.is_file():
+                  raise SystemExit("variant %s stage has no package-info.json (B3 STRATA_STAGE_ONLY contract not present?): %s" % (name, sd))
+              info = json.loads(info_p.read_text(encoding="utf-8"))
+              vres = find_result(name)
+              rows.append((r, sd, info, vres))
+
+          pidx = next((i for i, (r, sd, info, vr) in enumerate(rows) if r.get("ref") == packager_ref), None)
+          if pidx is None:
+              pidx = next((i for i, (r, sd, info, vr) in enumerate(rows) if r.get("packager") == "true"), 0)
+          pr, psd, pinfo, pvr = rows[pidx]
+          pack_name = pinfo.get("name") or pr["name"]
+          print("packager variant:", pack_name, "ref", pr.get("ref"), "version", pinfo.get("version"))
+
+          stage = tmp / "combined-stage"
+          if stage.exists():
+              shutil.rmtree(stage)
+          stage.mkdir(parents=True)
+
+          copied = []
+          sibling_owner = {}     # filename -> {name, ref, sha} of the kept copy
+          sibling_skipped = []   # contender copies refused by the packager-wins rule
+          for idx, (r, sd, info, vr) in enumerate(rows):
+              name = info.get("name") or r["name"]
+              exe = name + ".exe"
+              main_exe = sd / exe
+              if not main_exe.is_file():
+                  have = sorted(p.name for p in sd.iterdir())[:30] if sd.is_dir() else []
+                  raise SystemExit("variant %s stage missing %s; have %s" % (name, exe, have))
+              shutil.copy2(main_exe, stage / exe)
+              copied.append(exe)
+              for f in sorted(sd.glob("*.exe")):
+                  b = f.name
+                  if b == exe or b == "strata-vision.exe":
+                      continue
+                  if b == Q4LITE:
+                      print("warning: one-engine guard: refusing to include %s in a CUDA package; skipped" % b)
+                      continue
+                  # MED-2 packager-wins (D4, Lime): the sibling shell is a shared auxiliary exe.
+                  # Multiple legs can build the same strata-2070.exe; the packager's copy is canonical.
+                  is_packager_row = (idx == pidx)
+                  if not is_packager_row:
+                      pkg_owns = (psd / b).is_file()          # packager stage provides this file (order-independent)
+                      already = (stage / b).exists()         # first non-packager contender already placed it
+                      if pkg_owns or already:
+                          if pkg_owns:
+                              why = "the packager (%s, ref %s) owns it" % (pack_name, pr.get("ref"))
+                              kept_name, kept_ref = pack_name, pr.get("ref")
+                              kept_sha = (pvr.get("sha") or pinfo.get("commit") or "")
+                          else:
+                              prev = sibling_owner.get(b, {})
+                              why = "an earlier variant already placed it and the packager stage has no copy"
+                              kept_name, kept_ref = prev.get("name", ""), prev.get("ref", "")
+                              kept_sha = prev.get("sha", "")
+                          print("warning: variant %s (ref %s) also built shared exe %s; %s; packager-wins (D4); "
+                                "skipped this variant's copy (kept variant %s sha %s)"
+                                % (name, r.get("ref"), b, why, kept_name, kept_sha or "unknown"))
+                          sibling_skipped.append({
+                              "file": b,
+                              "skipped_variant": name, "skipped_ref": r.get("ref"),
+                              "skipped_sha": (vr.get("sha") or info.get("commit") or ""),
+                              "kept_variant": kept_name, "kept_ref": kept_ref, "kept_sha": kept_sha,
+                              "rule": "packager-wins D4",
+                          })
+                          continue
+                  print("including extra/sibling exe from variant %s: %s" % (name, b))
+                  shutil.copy2(f, stage / b)
+                  sibling_owner.setdefault(b, {
+                      "name": name, "ref": r.get("ref"),
+                      "sha": (vr.get("sha") or info.get("commit") or ""),
+                  })
+                  if b not in copied:
+                      copied.append(b)
+              if name != pack_name and (sd / "strata_kq.dll").is_file():
+                  print("warning: variant %s built strata_kq.dll; the packager's (%s) wins (D4)" % (name, pack_name))
+
+          # MED-2 belt-and-suspenders: re-copy the packager's auxiliary/sibling files from its stage so
+          # its bytes are final even if row order let a contender land first. No-op if the packager lacks one.
+          for extra in ("strata-vision.exe", "strata_kq.dll", "LICENSE", "strata-2070.exe"):
+              f = psd / extra
+              if f.is_file():
+                  shutil.copy2(f, stage / extra)
+
+          build_json = {}
+          bj = psd / "BUILD.json"
+          if bj.is_file():
+              try:
+                  build_json = json.loads(bj.read_text(encoding="utf-8"))
+              except Exception:
+                  build_json = {}
+          vmap = {}
+          for r, sd, info, vr in rows:
+              nm = info.get("name") or r["name"]
+              full = sha_or_empty(vr.get("sha"), info.get("commit"))   # LOW-5: never fall back to info.ref (a requested ref name)
+              vmap[nm] = {"ref": r.get("ref"), "sha": full, "version": info.get("version")}
+          build_json["variants"] = vmap
+          # MED-2 provenance: which variant's copy of each shared/auxiliary exe was packaged.
+          shared_owners = {}
+          for b, owner in sibling_owner.items():
+              oref = owner.get("ref")
+              shared_owners[b] = {
+                  "variant": owner.get("name"),
+                  "ref": oref,
+                  "sha": owner.get("sha") or "",
+                  "owner_is_packager": (oref == packager_ref),
+                  "rule": "packager-wins D4" if oref == packager_ref
+                          else "first-available (packager stage had no copy)",
+              }
+          build_json["shared_exe_owners"] = shared_owners
+          if sibling_skipped:
+              build_json["shared_exe_collisions_skipped"] = sibling_skipped
+          (stage / "BUILD.json").write_text(json.dumps(build_json, indent=1) + "\n", encoding="utf-8")
+
+          if (stage / "strata.exe").is_file():
+              entry = "strata.exe"
+          else:
+              first_name = rows[0][2].get("name") or rows[0][0]["name"]
+              entry = first_name + ".exe"
+
+          includes = []
+          for b in copied:
+              if b == entry or b == Q4LITE:
+                  continue
+              if b not in includes:
+                  includes.append(b)
+          for extra in ("strata-vision.exe", "strata_kq.dll"):
+              if (stage / extra).is_file() and extra != entry and extra not in includes:
+                  includes.append(extra)
+
+          archs = [int(a) for a in (pinfo.get("archs") or [75])]
+          cuda = str(pinfo.get("cuda") or "13.0")
+          cuda_variant = str(pinfo.get("cuda_variant") or "cuda13")
+          mindriver = str(pinfo.get("min_driver") or "580.65")
+          shape = str(pinfo.get("shape") or "")
+          version = str(pinfo.get("version") or "0.0.0")
+
+          def full_sha(r, info, vr):
+              s = sha_or_empty(vr.get("sha"), info.get("commit"))
+              if not s:
+                  print("warning: no full sha for variant %s (vr.sha=%r info.commit=%r); "
+                        "using empty sha component, not ref name %r"
+                        % (info.get("name") or r.get("name"), vr.get("sha"), info.get("commit"), info.get("ref")))
+              return s
+
+          comps = sorted(((info.get("name") or r["name"]), full_sha(r, info, vr)) for r, sd, info, vr in rows)
+          manifest_build_id = "%s:%s+cuda%s" % (build_no, ",".join("%s=%s" % (n, s[:12]) for n, s in comps), cuda)
+
+          cmd = [sys.executable, "src/tools/packaging/package_engine.py",
+                 "--src", str(stage), "--backend", "cuda", "--version", version,
+                 "--out", str(tmp / "potato-out"),
+                 *[x for a in archs for x in ("--arch", "sm_%d" % a)],
+                 "--arch", "compute_%d" % archs[-1],
+                 "--min-driver", "nvidia=" + mindriver,
+                 "--variant", cuda_variant, "--platform", "windows-x86_64",
+                 "--build-id", manifest_build_id, "--entrypoint", entry]
+          for inc in includes:
+              cmd += ["--include", inc]
+          if shape:
+              cmd += ["--shape", shape]
+          if any(a == Q4LITE for a in cmd):
+              raise SystemExit("one-engine guard: strata-q4-lite.exe must never be included for a CUDA package")
+          print("RUN package_engine:", " ".join(cmd))
+          subprocess.run(cmd, check=True)
+
+          out_root = tmp / "potato-out"
+          folders = [p for p in out_root.iterdir() if p.is_dir()] if out_root.is_dir() else []
+          cand = out_root / ("%s-windows-x86_64-cuda-%s" % (version, cuda_variant))
+          folder = cand if cand.is_dir() else (folders[0] if folders else cand)
+          subprocess.run([sys.executable, "src/tools/packaging/package_engine.py", "--verify", str(folder)], check=True)
+          subprocess.run([sys.executable, "src/tools/packaging/binary_deps.py", str(folder)], check=True)
+
+          digest_src = ";".join("%s=%s" % (n, s) for n, s in comps)
+          composite12 = hashlib.sha256(digest_src.encode("utf-8")).hexdigest()[:12]
+          artifact_build_id = "potatocode-%s-%s" % (build_no, composite12)
+
+          lines = []
+          for n, s in comps:
+              for r, sd, info, vr in rows:
+                  if (info.get("name") or r["name"]) == n:
+                      lines.append("%s=%s@%s %s" % (n, r.get("ref"), s, info.get("version", "")))
+                      break
+          (tmp / "variant-build-id-lines.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+          gh_env = os.environ.get("GITHUB_ENV")
+          if gh_env:
+              with open(gh_env, "a", encoding="utf-8") as f:
+                  f.write("COMPOSITE12=%s\n" % composite12)
+                  f.write("ARTIFACT_BUILD_ID=%s\n" % artifact_build_id)
+          print("PACKAGED_FOLDER=" + str(folder))
+          print("ARTIFACT_BUILD_ID=" + artifact_build_id)
+          PYEOF
+      - name: collect result.txt (always)
+        if: always()
+        shell: bash
+        env:
+          BUILD_RESULT: ${{ needs['build-variants'].result }}
+          PKG_OUTCOME: ${{ steps.pkg.outcome }}
+          BUILD_NO: ${{ needs.prep.outputs.build_no }}
+          PACKAGER_REF: ${{ needs.prep.outputs.packager_ref }}
+          START_TS: ${{ needs.prep.outputs.start_ts }}
+          REPO: ${{ needs.prep.outputs.repo }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, pathlib, re, time, traceback
+          try:
+              tmp = pathlib.Path(os.environ["RUNNER_TEMP"])
+              results_root = tmp / "variant-results"
+              variants_root = tmp / "variants"
+              build_result = os.environ.get("BUILD_RESULT", "")
+              pkg_outcome = os.environ.get("PKG_OUTCOME", "")
+              build_no = os.environ.get("BUILD_NO", "")
+              packager_ref = os.environ.get("PACKAGER_REF", "")
+              repo = os.environ.get("REPO", "")
+              sha = os.environ.get("GITHUB_SHA", "unknown")
+              start = 0
+              try:
+                  start = int(os.environ.get("START_TS", "0") or "0")
+              except Exception:
+                  start = 0
+
+              rows = []
+              for vj in sorted(results_root.glob("variant-*-result/variant.json")):
+                  try:
+                      r = json.loads(vj.read_text(encoding="utf-8"))
+                  except Exception:
+                      r = {}
+                  r["_dir"] = str(vj.parent)
+                  r["_log"] = str(vj.parent / "build.log")
+                  r["_info"] = {}
+                  name = r.get("name", "")
+                  pi = variants_root / ("variant-%s-stage" % name) / "package-info.json"
+                  if pi.is_file():
+                      try:
+                          r["_info"] = json.loads(pi.read_text(encoding="utf-8"))
+                      except Exception:
+                          r["_info"] = {}
+                  rows.append(r)
+              rows.sort(key=lambda x: x.get("name", ""))
+
+              build_ok = (build_result == "success")
+              overall_ok = build_ok and pkg_outcome == "success"
+              code = 0 if overall_ok else 1
+              status = "SUCCESS" if overall_ok else "FAILED"
+              dur = (int(time.time()) - start) if start else 0
+
+              L = []
+              L.append("sha: %s" % sha)
+              L.append("mode: variants build_no=%s packager_ref=%s repo=%s" % (build_no, packager_ref, repo))
+              if not rows:
+                  L.append("variant: (no variant result artifacts; build-variants result=%s)" % build_result)
+              for r in rows:
+                  info = r.get("_info", {})
+                  ver = info.get("version", "")
+                  L.append("variant: %s ref=%s sha=%s exit=%s%s" % (
+                      r.get("name", "?"), r.get("ref", "?"), r.get("sha", "unknown"), r.get("exit", "?"),
+                      (" version=" + ver) if ver else ""))
+              src_list = ",".join("%s=%s" % (r.get("name", "?"), (r.get("sha", "") or "")[:12]) for r in rows)
+              L.append("build_id: %s src_sha: %s" % (os.environ.get("ARTIFACT_BUILD_ID", "unset"), src_list))
+              L.append("exit: %d" % code)
+              L.append("status: %s" % status)
+              L.append("duration_s: %d" % dur)
+              L.append("build_result: %s package_outcome: %s" % (build_result, pkg_outcome or "n/a"))
+              L.append("--- per-variant build errors ---")
+              err_re = re.compile(r"error|FAILED|fatal|LNK[0-9]+|cannot open", re.I)
+              any_err = False
+              for r in rows:
+                  logp = pathlib.Path(r.get("_log", ""))
+                  if not logp.is_file():
+                      continue
+                  hits = [ln for ln in logp.read_text(encoding="utf-8", errors="replace").splitlines() if err_re.search(ln)]
+                  if hits:
+                      any_err = True
+                      L.append("### %s (%s)" % (r.get("name"), r.get("ref")))
+                      L.extend(hits[:60])
+              if not any_err:
+                  L.append("(no error lines matched)")
+              L.append("--- build.log tails ---")
+              for r in rows:
+                  logp = pathlib.Path(r.get("_log", ""))
+                  if logp.is_file():
+                      L.append("### %s" % r.get("name"))
+                      L.extend(logp.read_text(encoding="utf-8", errors="replace").splitlines()[-40:])
+              (tmp / "result.txt").write_text("\n".join(L) + "\n", encoding="utf-8")
+              (tmp / "aggregate_exit").write_text(str(code) + "\n", encoding="utf-8")
+              print("collect: result.txt status=%s code=%d variants=%d" % (status, code, len(rows)))
+          except Exception:
+              tb = traceback.format_exc()
+              try:
+                  tmp = pathlib.Path(os.environ["RUNNER_TEMP"])
+                  (tmp / "result.txt").write_text("sha: %s\nstatus: FAILED\nexit: 1\n--- collect error ---\n%s\n" % (os.environ.get("GITHUB_SHA", "unknown"), tb), encoding="utf-8")
+                  (tmp / "aggregate_exit").write_text("1\n", encoding="utf-8")
+              except Exception:
+                  pass
+              print("collect step error (fallback result written):\n" + tb)
+          PYEOF
+      - name: publish result.txt to results-win branch (always)
+        id: pub
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          CODE=$(cat "$RUNNER_TEMP/aggregate_exit" 2>/dev/null || echo 1)
+          SHA="${{ github.sha }}"
+          mkdir -p "$RUNNER_TEMP/results-repo"
+          cp "$RUNNER_TEMP/result.txt" "$RUNNER_TEMP/results-repo/result.txt"
+          cd "$RUNNER_TEMP/results-repo"
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add result.txt
+          git commit -q -m "build result for $SHA"
+          git push --force "https://x-access-token:***@github.com/${{ github.repository }}.git" HEAD:results-win >push.log 2>&1
+          push_exit=$?
+          cat push.log
+          [ "$push_exit" -ne 0 ] && exit "$push_exit"
+          exit "$CODE"
+      - name: encrypt packaged exe (variants; success only)
+        if: ${{ needs['build-variants'].result == 'success' && steps.pkg.outcome == 'success' && steps.pub.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -e
+          OUTDIR="$RUNNER_TEMP/potato-out"
+          BUILD_ID="$ARTIFACT_BUILD_ID"
+          test -n "$BUILD_ID"
+          echo "BUILD_ID=$BUILD_ID" >> "$GITHUB_ENV"
+          { echo "build_id=$BUILD_ID"; echo "request_sha=${{ github.sha }}"; cat "$RUNNER_TEMP/variant-build-id-lines.txt"; } > "$OUTDIR/BUILD-ID.txt"
+          ZIP="$RUNNER_TEMP/${BUILD_ID}.7z"
+          rm -f "$ZIP" "$ZIP.pw"
+          PWFILE="$RUNNER_TEMP/.zippw"; printf '%s' "${{ secrets.elkeyisnowere }}" > "$PWFILE"
+          7z a -t7z -mhe=on -p"$(cat "$PWFILE")" "$ZIP" "$OUTDIR"/* >zip.log 2>&1 || { cat zip.log; rm -f "$PWFILE"; exit 1; }
+          echo "--- 7z listing WITHOUT password (filenames must be hidden) ---"
+          7z l "$ZIP" 2>&1 | head -n 20 || true
+          echo "--- 7z listing WITH password (names visible) ---"
+          7z l -p"$(cat "$PWFILE")" "$ZIP" 2>&1 | head -n 40 || true
+          rm -f "$PWFILE"
+          echo "ZIP_PATH=$ZIP" >> "$GITHUB_ENV"
+          ls -lh "$ZIP"
+      - name: upload packaged exe (variants; success only)
+        if: ${{ needs['build-variants'].result == 'success' && steps.pkg.outcome == 'success' && steps.pub.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: ${{ env.BUILD_ID }}
