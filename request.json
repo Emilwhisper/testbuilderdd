@@ -1,6 +1,6 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "84e30895062e0d1589a2d3bdff44b7d2949cb1f6",
+  "ref": "2d89cad442585b246523f480b83633bb4ceaf641",
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
