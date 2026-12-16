@@ -1,10 +1,13 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "integ/upstream-16d6fc8d",
+  "ref": "main",
   "cuda_version": "13.0.3",
   "cmake_args": "-DSTRATA_BUILD_2070=ON",
   "archs": "75",
   "shape": "q4_lite",
   "targets": "",
-  "build_no": "009"
+  "build_no": "010",
+  "variants": [
+    {"ref": "2070-line", "name": "strata2070"}
+  ]
 }
