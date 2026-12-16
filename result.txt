@@ -1,0 +1,123 @@
+sha: cfddc8220e10fd1ba74dcdc245cd33327f9700fd
+request: potaattoo/oalbpotatodv33@b955d346abd2d6d789c5bb87521941727cd53088 arch=75 targets=strata-q4-lite
+exit: 0
+configure_exit: 0
+status: SUCCESS
+duration_s: 242
+--- configure errors ---
+--- build errors ---
+1-[1/93] Building C object CMakeFiles/strata_zstd_dec.dir/__w/testbuilderdd/testbuilderdd/src/engine/third_party/zstd-dec/common/debug.c.o
+2:[2/93] Building C object CMakeFiles/strata_zstd_dec.dir/__w/testbuilderdd/testbuilderdd/src/engine/third_party/zstd-dec/common/error_private.c.o
+3-[3/93] Building C object CMakeFiles/strata_zstd_dec.dir/__w/testbuilderdd/testbuilderdd/src/engine/third_party/zstd-dec/common/entropy_common.c.o
+4-[4/93] Building C object CMakeFiles/strata_zstd_dec.dir/__w/testbuilderdd/testbuilderdd/src/engine/third_party/zstd-dec/common/fse_decompress.c.o
+5-[5/93] Building C object CMakeFiles/strata_zstd_dec.dir/__w/testbuilderdd/testbuilderdd/src/engine/third_party/zstd-dec/common/xxhash.c.o
+--- configure.log tail ---
+-- The C compiler identification is GNU 13.3.0
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- strata: looped-core adapter compiled in (STRATA_WITH_LOOP)
+-- strata: compiled geometry q4_lite (/__w/testbuilderdd/testbuilderdd/src/engine/include/strata/core/geometries/q4_lite.hpp)
+-- strata-q4-lite version 0.1.82
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- The CUDA compiler identification is NVIDIA 12.8.93
+-- Detecting CUDA compiler ABI info
+-- Detecting CUDA compiler ABI info - done
+-- Check for working CUDA compiler: /usr/local/cuda/bin/nvcc - skipped
+-- Detecting CUDA compile features
+-- Detecting CUDA compile features - done
+-- Found CUDAToolkit: /usr/local/cuda/targets/x86_64-linux/include (found version "12.8.93") 
+-- Configuring done (1.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: /__w/testbuilderdd/testbuilderdd/build
+--- build.log tail ---
+[71/93] Building CUDA object CMakeFiles/q4lite_gpu.dir/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/qsa_prompt_attn.cu.o
+/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/qsa_prompt_attn.cu(1195): warning #177-D: function "strata::kernels::<unnamed>::imma16832_su" was declared but never referenced
+                            void imma16832_su(int* c, const uint32_t* a, const uint32_t* b) {
+                                 ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+[72/93] Building CUDA object CMakeFiles/q4lite_gpu.dir/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/qsa_pattn.cu.o
+[73/93] Building CUDA object CMakeFiles/q4lite_gpu.dir/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/fused_gdn.cu.o
+[74/93] Building CUDA object CMakeFiles/q4lite_gpu.dir/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/qsa_select.cu.o
+/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/qsa_select.cu(4415): warning #550-D: variable "x" was set but never used
+      int x = v;
+          ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/qsa_select.cu(4458): warning #63-D: shift count is too large
+          prefix = (uint32_t) pa | ((uint32_t) d << (24 - 8 * (P - 1)));
+                                                    ^
+          detected during instantiation of "void strata::kernels::topk_split_hist_kernel<P>(const float *, const int32_t *, int64_t) [with P=0]" at line 4642
+
+/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/qsa_select.cu(228): warning #177-D: variable "strata::kernels::<unnamed>::kOzakiF16Scale" was declared but never referenced
+  constexpr float kOzakiF16Scale = 2048.0f;
+                  ^
+
+/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/qsa_select.cu(229): warning #177-D: variable "strata::kernels::<unnamed>::kOzakiF16InvScale" was declared but never referenced
+  constexpr float kOzakiF16InvScale = 1.0f / 2048.0f;
+                  ^
+
+/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/qsa_select.cu(230): warning #177-D: function "strata::kernels::<unnamed>::pack_ozaki_fp16x2" was declared but never referenced
+                            void pack_ozaki_fp16x2(float a, float b, uint32_t& hi, uint32_t& lo) {
+                                 ^
+
+[75/93] Building CUDA object CMakeFiles/q4lite_gpu.dir/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/rope.cu.o
+[76/93] Building CUDA object CMakeFiles/q4lite_gpu.dir/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/kv_q8.cu.o
+[77/93] Building CUDA object CMakeFiles/q4lite_gpu.dir/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/qsa_decode_attn.cu.o
+[78/93] Building CUDA object CMakeFiles/q4lite_gpu.dir/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/verify_kernels.cu.o
+/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/verify_kernels.cu(4114): warning #177-D: function "strata::kernels::<unnamed>::resident_plan_par_kernel" was declared but never referenced
+            void resident_plan_par_kernel(const int32_t* __restrict__ ids, int n, int k, const int32_t* __restrict__ res,
+                 ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+[79/93] Building CUDA object CMakeFiles/q4lite_gpu.dir/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/kv_q4.cu.o
+[80/93] Building CUDA object CMakeFiles/q4lite_gpu.dir/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/native_qsa.cu.o
+[81/93] Building CUDA object CMakeFiles/q4lite_gpu.dir/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/native_rope.cu.o
+[82/93] Building CUDA object CMakeFiles/q4lite_gpu.dir/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/native_qsa_score.cu.o
+/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/native_qsa_score.cu(32): warning #177-D: variable "strata::kernels::<unnamed>::STRIDE" was declared but never referenced
+  constexpr int D=128, HEADS=4, R=4, ROWS=32, WARPS=2, STRIDE=36, COMBINE=68;
+                                                       ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/native_qsa_score.cu(32): warning #177-D: variable "strata::kernels::<unnamed>::COMBINE" was declared but never referenced
+  constexpr int D=128, HEADS=4, R=4, ROWS=32, WARPS=2, STRIDE=36, COMBINE=68;
+                                                                  ^
+
+[83/93] Building CUDA object CMakeFiles/q4lite_gpu.dir/__w/testbuilderdd/testbuilderdd/src/engine/src/prefill/gdn_chunk.cu.o
+/__w/testbuilderdd/testbuilderdd/src/engine/src/prefill/gdn_chunk.cu(526): warning #177-D: function "strata::prefill::<unnamed>::gdn_chunk_cc" was declared but never referenced
+  int gdn_chunk_cc() {
+      ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+[84/93] Building CUDA object CMakeFiles/q4lite_gpu.dir/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/native_qsa_indexer.cu.o
+[85/93] Building CUDA object CMakeFiles/q4lite_gpu.dir/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/kv_stream.cu.o
+[86/93] Building CUDA object CMakeFiles/q4lite_gpu.dir/q4_gdn_wmma.cu.o
+[87/93] Building CUDA object CMakeFiles/q4lite_gpu.dir/q4_gdn.cu.o
+[88/93] Building CUDA object CMakeFiles/q4lite_gpu.dir/q4_attn.cu.o
+/__w/testbuilderdd/testbuilderdd/src/engine/src/q4lite/q4_attn.cu(160): warning #177-D: function "strata::q4lite::<unnamed>::fill_ones_kernel" was declared but never referenced
+            void fill_ones_kernel(int32_t* p, int n, int v) {
+                 ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+[89/93] Building CUDA object CMakeFiles/q4lite_gpu.dir/q4_gdn_tc.cu.o
+[90/93] Building CXX object CMakeFiles/strata-q4-lite.dir/q4_main.cpp.o
+[91/93] Building CUDA object CMakeFiles/q4lite_gpu.dir/q4_moe.cu.o
+[92/93] Linking CXX static library libq4lite_gpu.a
+[93/93] Linking CXX executable strata-q4-lite
