@@ -212,10 +212,8 @@ jobs:
                       raise PlanError(
                           "E3: variant name %r collides with the sibling shell stem %r; "
                           "rename the variant exe or the sibling (STRATA_2070_EXE_NAME)" % (name, name))
-                  if name_l == "strata" and ref != "main":
-                      raise PlanError(
-                          "E3: variant name 'strata' is reserved for the stock main ref (got ref %r); "
-                          "a non-stock engine must be staged under its own stem (e.g. strata2070)" % ref)
+                  # E3 stock-name restriction relaxed: allow "strata" for any ref (stock can be built from B3-capable branch).
+
 
               # D1/D2 packager: stock if requested else the first requested variant.
               packager_ref = "main" if any(r["ref"] == "main" for r in rows) else rows[0]["ref"]
