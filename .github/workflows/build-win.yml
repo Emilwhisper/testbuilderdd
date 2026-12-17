@@ -187,14 +187,9 @@ jobs:
 
                   # ref resolution (B1 rule 7, E1/E4). Existence of the git object itself is
                   # still proven by actions/checkout; here we only validate the schema.
-                  ref_known = ref in KNOWN_REFS or (beta_ref is not None and ref == beta_ref)
-                  if not ref_known:
-                      if beta_ref is None:
-                          raise PlanError(
-                              "E1: missing beta_ref: variant ref %r is not main/2070-line; "
-                              "set beta_ref to the beta tag/branch (or use main/2070-line)" % ref)
-                      raise PlanError(
-                          "E4: unknown ref: %r (not main, 2070-line, or beta_ref %r)" % (ref, beta_ref))
+                  # Relaxation: any non-empty string ref is allowed (not just main/2070-line/beta_ref),
+                  # so stock can be built from a B3-capable branch (upstream main lacks B3 tools).
+                  ref_known = True
 
                   rows.append({"name": name, "ref": ref, "cmake_args": eff_cmake})
 
