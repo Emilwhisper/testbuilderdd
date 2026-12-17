@@ -1,0 +1,160 @@
+sha: 0004b22d817935ec285f259b8db66e08425832c1
+mode: variants build_no=011 packager_ref=stock/011 repo=potaattoo/oalbpotatodv33
+variant: strata ref=stock/011 sha=1884f93185a86e55875cb12dcfb228755d624a91 exit=0 version=0.1.82
+variant: strata2070 ref=2070-line sha=1884f93185a86e55875cb12dcfb228755d624a91 exit=0 version=0.1.82
+variant: strata2070beta ref=beta/011 sha=1884f93185a86e55875cb12dcfb228755d624a91 exit=0 version=0.1.82
+build_id: potatocode-011-50ef0dd54037 src_sha: strata=1884f93185a8,strata2070=1884f93185a8,strata2070beta=1884f93185a8
+exit: 0
+status: SUCCESS
+duration_s: 883
+build_result: success package_outcome: success
+--- per-variant build errors ---
+### strata (stock/011)
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+[25/212] Building C object CMakeFiles\strata_zstd_dec.dir\third_party\zstd-dec\common\error_private.c.obj
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\layer.cpp(1091): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\expert_source.cpp(4587): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\conversation_file.cpp(301): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\conversation_file.cpp(307): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\conversation_file.cpp(572): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+### strata2070 (2070-line)
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+[25/214] Building C object CMakeFiles\strata_zstd_dec.dir\third_party\zstd-dec\common\error_private.c.obj
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\layer.cpp(1091): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\expert_source.cpp(4587): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\conversation_file.cpp(301): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\conversation_file.cpp(307): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\conversation_file.cpp(572): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+### strata2070beta (beta/011)
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+[25/214] Building C object CMakeFiles\strata_zstd_dec.dir\third_party\zstd-dec\common\error_private.c.obj
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\layer.cpp(1091): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\expert_source.cpp(4587): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\conversation_file.cpp(301): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\conversation_file.cpp(307): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\conversation_file.cpp(572): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+--- build.log tails ---
+### strata
+        ]
+C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\xmemory(732): note: the template instantiation context (the oldest one first) is
+C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\vector(1436): note: see reference to function template instantiation 'float *std::_Uninitialized_copy_n<const double*,std::allocator<float>>(_InIt,size_t,float *,_Alloc &)' being compiled
+        with
+        [
+            _InIt=const double *,
+            _Alloc=std::allocator<float>
+        ]
+C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\xmemory(1938): note: see reference to function template instantiation 'void std::_Uninitialized_backout_al<_Alloc>::_Emplace_back<const double&>(const double &)' being compiled
+        with
+        [
+            _Alloc=std::allocator<float>
+        ]
+C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC\14.44.35207\include\xmemory(1844): note: see reference to function template instantiation 'void std::_Default_allocator_traits<_Alloc>::construct<_Ty,const double&>(_Alloc &,_Objty *const ,const double &)' being compiled
+        with
+        [
+            _Alloc=std::allocator<float>,
+            _Ty=float,
+            _Objty=float
+        ]
+[4/18] Building CXX object own\CMakeFiles\strata_vit_own.dir\image_resize.cpp.obj
+[5/18] Building CXX object own\CMakeFiles\strata_vit_own.dir\vit_ref.cpp.obj
+[6/18] Building CXX object own\CMakeFiles\strata_vit_own.dir\own_reader.cpp.obj
+[7/18] Building CXX object own\CMakeFiles\strata_vit_own.dir\cpu_ops.cpp.obj
+[8/18] Building CXX object own\CMakeFiles\strata_vit_own.dir\vit_cpu.cpp.obj
+[9/18] Building CXX object own\CMakeFiles\strata_vit_own.dir\cpu_kernels_sse41.cpp.obj
+[10/18] Building CXX object own\CMakeFiles\strata_vit_own.dir\cpu_kernels_scalar.cpp.obj
+[11/18] Building CXX object own\CMakeFiles\strata_vit_own.dir\cpu_kernels_avx.cpp.obj
+[12/18] Building CXX object own\CMakeFiles\strata_vit_own.dir\cpu_kernels_neon.cpp.obj
+[13/18] Building CXX object own\CMakeFiles\strata_vit_own.dir\cpu_kernels_avx2.cpp.obj
+[14/18] Building CXX object own\CMakeFiles\strata_vit_own.dir\cpu_kernels_avx512.cpp.obj
+[15/18] Building CXX object CMakeFiles\strata-vision.dir\strata_vision.cpp.obj
+[16/18] Building CUDA object own\CMakeFiles\strata_vit_own.dir\vit_gpu.cu.obj
+vit_gpu.cu
+tmpxft_00001688_00000000-7_vit_gpu.cudafe1.cpp
+[17/18] Linking CXX static library own\strata_vit_own.lib
+[18/18] Linking CXX executable bin\strata-vision.exe
+C:\Users\RUNNER~1\AppData\Local\Temp\strata-engine-stage-sjmsqcsz\BUILD.json: vision_archs 75
+built: C:\Users\RUNNER~1\AppData\Local\Temp\strata-engine-stage-sjmsqcsz\strata-vision.exe  (cuda13, archs 75)
+stage-only: strata.exe -> D:\a\_temp\stage-strata (package-info.json written; combined packaging left to the merge job)
+### strata2070
+          detected during instantiation of "void strata::kernels::native_gu_lds_kernel<TG,SG,TI>(const unsigned long long *, const int32_t *, const int32_t *, const int32_t *, const block_q8_1 *, strata::kernels::NativeExpertLayout, float *, float *) [with TG=22, SG=1, TI=true]" at line 9360
+
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\iq_kernels.cu(9966): warning #177-D: function "strata::kernels::<unnamed>::w2_h2" was declared but never referenced
+  __declspec(__device__) __forceinline half2 w2_h2(uint32_t v) { half2 h; memcpy(&h, &v, 4); return h; }
+                                             ^
+
+iq_kernels.cu
+tmpxft_00000eb8_00000000-7_iq_kernels.cudafe1.cpp
+D:/a/testbuilderdd/testbuilderdd/src/engine/include\strata/kernels/cpu/expert.hpp(36): warning C4244: 'initializing': conversion from 'const int64_t' to 'const int', possible loss of data
+D:/a/testbuilderdd/testbuilderdd/src/engine/include\strata/kernels/cpu/expert.hpp(37): warning C4244: 'initializing': conversion from 'const int64_t' to 'const int', possible loss of data
+D:/a/testbuilderdd/testbuilderdd/src/engine/include\strata/kernels/cpu/expert.hpp(38): warning C4244: 'initializing': conversion from 'const int64_t' to 'const int', possible loss of data
+D:/a/testbuilderdd/testbuilderdd/src/engine/include\strata/kernels/cpu/expert.hpp(78): warning C4324: 'strata::kernels::cpu::ActQ': structure was padded due to alignment specifier
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\iq_kernels.cu(5004): warning C4459: declaration of 'g_no_sub16_gu' hides global declaration
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\iq_kernels.cu(4142): note: see declaration of 'strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::g_no_sub16_gu'
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\iq_kernels.cu(5004): note: the template instantiation context (the oldest one first) is
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\iq_kernels.cu(9389): note: see reference to function template instantiation 'void strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::launch_gu<16>(dim3,cudaStream_t,const unsigned __int64 *,const int32_t *,const int32_t *,const int32_t *,const block_q8_1 *,const strata::kernels::NativeExpertLayout &,float *,float *)' being compiled
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1283): warning C4127: conditional expression is constant
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1283): note: consider using 'if constexpr' statement instead
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1283): note: the template instantiation context (the oldest one first) is
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\iq_kernels.cu(8427): note: see reference to function template instantiation 'void strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::i8_launch<16,true>(int,const strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::I8Args &,cudaStream_t)' being compiled
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1296): note: see reference to function template instantiation 'void strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::i8h_launch<16,true>(const strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::I8Args &,cudaStream_t)' being compiled
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1220): warning C4127: conditional expression is constant
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1220): note: consider using 'if constexpr' statement instead
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1220): note: the template instantiation context (the oldest one first) is
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1299): note: see reference to function template instantiation 'void strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::i8b_launch<16,true>(const strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::I8Args &,cudaStream_t)' being compiled
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1190): warning C4127: conditional expression is constant
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1190): note: consider using 'if constexpr' statement instead
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1190): note: the template instantiation context (the oldest one first) is
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1300): note: see reference to function template instantiation 'void strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::i8_launch_tm<16,true,2>(const strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::I8Args &,cudaStream_t)' being compiled
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1214): note: see reference to function template instantiation 'void strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::i8_launch_tm_g<16,true,2,false>(const strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::I8Args &,cudaStream_t)' being compiled
+[208/214] Linking CXX static library strata_kernels.lib
+[209/214] Linking CXX static library strata_engine.lib
+[210/214] Linking CXX static library strata_prefill.lib
+[211/214] Linking CXX static library strata_qwen35.lib
+[212/214] Linking CXX static library strata_hy4_flash.lib
+[213/214] Linking CXX executable strata-2070.exe
+[214/214] Linking CXX executable strata.exe
+the engine is built for q4_lite (strata.exe --geometry)
+STRATA_SKIP_VISION=1: picture reader build skipped (a non-packager variant leg)
+stage-only: strata2070.exe -> D:\a\_temp\stage-strata2070 (package-info.json written; combined packaging left to the merge job)
+### strata2070beta
+          detected during instantiation of "void strata::kernels::native_gu_lds_kernel<TG,SG,TI>(const unsigned long long *, const int32_t *, const int32_t *, const int32_t *, const block_q8_1 *, strata::kernels::NativeExpertLayout, float *, float *) [with TG=22, SG=1, TI=true]" at line 9360
+
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\iq_kernels.cu(9966): warning #177-D: function "strata::kernels::<unnamed>::w2_h2" was declared but never referenced
+  __declspec(__device__) __forceinline half2 w2_h2(uint32_t v) { half2 h; memcpy(&h, &v, 4); return h; }
+                                             ^
+
+iq_kernels.cu
+tmpxft_00000668_00000000-7_iq_kernels.cudafe1.cpp
+D:/a/testbuilderdd/testbuilderdd/src/engine/include\strata/kernels/cpu/expert.hpp(36): warning C4244: 'initializing': conversion from 'const int64_t' to 'const int', possible loss of data
+D:/a/testbuilderdd/testbuilderdd/src/engine/include\strata/kernels/cpu/expert.hpp(37): warning C4244: 'initializing': conversion from 'const int64_t' to 'const int', possible loss of data
+D:/a/testbuilderdd/testbuilderdd/src/engine/include\strata/kernels/cpu/expert.hpp(38): warning C4244: 'initializing': conversion from 'const int64_t' to 'const int', possible loss of data
+D:/a/testbuilderdd/testbuilderdd/src/engine/include\strata/kernels/cpu/expert.hpp(78): warning C4324: 'strata::kernels::cpu::ActQ': structure was padded due to alignment specifier
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\iq_kernels.cu(5004): warning C4459: declaration of 'g_no_sub16_gu' hides global declaration
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\iq_kernels.cu(4142): note: see declaration of 'strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::g_no_sub16_gu'
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\iq_kernels.cu(5004): note: the template instantiation context (the oldest one first) is
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\iq_kernels.cu(9389): note: see reference to function template instantiation 'void strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::launch_gu<16>(dim3,cudaStream_t,const unsigned __int64 *,const int32_t *,const int32_t *,const int32_t *,const block_q8_1 *,const strata::kernels::NativeExpertLayout &,float *,float *)' being compiled
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1283): warning C4127: conditional expression is constant
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1283): note: consider using 'if constexpr' statement instead
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1283): note: the template instantiation context (the oldest one first) is
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\iq_kernels.cu(8427): note: see reference to function template instantiation 'void strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::i8_launch<16,true>(int,const strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::I8Args &,cudaStream_t)' being compiled
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1296): note: see reference to function template instantiation 'void strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::i8h_launch<16,true>(const strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::I8Args &,cudaStream_t)' being compiled
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1220): warning C4127: conditional expression is constant
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1220): note: consider using 'if constexpr' statement instead
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1220): note: the template instantiation context (the oldest one first) is
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1299): note: see reference to function template instantiation 'void strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::i8b_launch<16,true>(const strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::I8Args &,cudaStream_t)' being compiled
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1190): warning C4127: conditional expression is constant
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1190): note: consider using 'if constexpr' statement instead
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1190): note: the template instantiation context (the oldest one first) is
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1300): note: see reference to function template instantiation 'void strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::i8_launch_tm<16,true,2>(const strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::I8Args &,cudaStream_t)' being compiled
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1214): note: see reference to function template instantiation 'void strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::i8_launch_tm_g<16,true,2,false>(const strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::I8Args &,cudaStream_t)' being compiled
+[208/214] Linking CXX static library strata_kernels.lib
+[209/214] Linking CXX static library strata_engine.lib
+[210/214] Linking CXX static library strata_prefill.lib
+[211/214] Linking CXX static library strata_qwen35.lib
+[212/214] Linking CXX static library strata_hy4_flash.lib
+[213/214] Linking CXX executable strata-2070.exe
+[214/214] Linking CXX executable strata.exe
+the engine is built for q4_lite (strata.exe --geometry)
+STRATA_SKIP_VISION=1: picture reader build skipped (a non-packager variant leg)
+stage-only: strata2070beta.exe -> D:\a\_temp\stage-strata2070beta (package-info.json written; combined packaging left to the merge job)
