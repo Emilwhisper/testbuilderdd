@@ -158,6 +158,8 @@ jobs:
                   if not isinstance(ref, str) or not ref.strip():
                       raise PlanError("E7: %s.ref must be a non-empty string" % where)
                   ref = ref.strip()
+                  if not re.fullmatch(r"[A-Za-z0-9._/\-]+", ref):
+                      raise PlanError("E7: %s.ref %r contains invalid characters (allowed: alphanumerics, ., _, /, -)" % (where, ref))
                   if not isinstance(name, str) or not name.strip():
                       raise PlanError("E7: %s.name must be a non-empty string" % where)
                   name = name.strip()
@@ -662,15 +664,15 @@ jobs:
         with:
           name: variant-${{ matrix.name }}-stage
           path: ${{ runner.temp }}/stage-${{ matrix.name }}
-          retention-days: 7
-          if-no-files-found: warn
+          retention-days: 14
+          if-no-files-found: error
       - name: upload variant diagnostics (always)
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: variant-${{ matrix.name }}-result
           path: ${{ runner.temp }}/variant-result
-          retention-days: 7
+          retention-days: 14
           if-no-files-found: warn
 
   merge:
