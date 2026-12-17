@@ -171,6 +171,15 @@ jobs:
                   eff_cmake = _effective_cmake(entry, global_cmake)
                   sibling_stems.update(SIBLING_RENAME_RE.findall(eff_cmake or ""))
 
+                  # Stock designation (E3 tightening, audit t_1d1fd9f1): a variant may carry
+                  # stock: true to explicitly designate it as the stock variant (the one that
+                  # owns strata.exe). Back-compat: if no variant sets it, the first variant
+                  # whose ref is "main" or starts with "stock/" is treated as stock.
+                  stock_flag = entry.get("stock", False)
+                  if stock_flag not in (True, False, None):
+                      raise PlanError("%s.stock must be a boolean when given" % where)
+                  stock_flag = bool(stock_flag)
+
                   # E2: duplicate names (exact, and case-insensitive for Windows colliding files)
                   if name in seen_names:
                       raise PlanError("E2: duplicate variant name: %s" % name)
@@ -191,7 +200,7 @@ jobs:
                   # so stock can be built from a B3-capable branch (upstream main lacks B3 tools).
                   ref_known = True
 
-                  rows.append({"name": name, "ref": ref, "cmake_args": eff_cmake})
+                  rows.append({"name": name, "ref": ref, "cmake_args": eff_cmake, "stock": stock_flag})
 
               # Reserved-name checks (B1 rule 6 / E3), after all sibling renames collected.
               # NOTE on an internal B1 inconsistency: rule 6/E3 literally list "strata" as
@@ -212,11 +221,40 @@ jobs:
                       raise PlanError(
                           "E3: variant name %r collides with the sibling shell stem %r; "
                           "rename the variant exe or the sibling (STRATA_2070_EXE_NAME)" % (name, name))
-                  # E3 stock-name restriction relaxed: allow "strata" for any ref (stock can be built from B3-capable branch).
+                  # E3 stock identity (tightened per audit t_1d1fd9f1): "strata" may only be used by
+                  # the designated stock variant. Designation comes from an explicit stock: true flag;
+                  # back-compat falls back to the first variant whose ref is "main" or "stock/*".
+                  designated_stock_idx = None
+                  explicit = [i for i, r in enumerate(rows) if r.get("stock")]
+                  if len(explicit) > 1:
+                      raise PlanError("E3: at most one variant may set stock: true (got %d)" % len(explicit))
+                  if len(explicit) == 1:
+                      designated_stock_idx = explicit[0]
+                  else:
+                      for i, r in enumerate(rows):
+                          if r["ref"] == "main" or r["ref"].startswith("stock/"):
+                              designated_stock_idx = i
+                              break
 
+                  # If any variant is named "strata", it must be the designated stock variant.
+                  strata_indices = [i for i, r in enumerate(rows) if r["name"].lower() == "strata"]
+                  if strata_indices:
+                      if designated_stock_idx is None:
+                          raise PlanError("E3: a variant named 'strata' requires a designated stock variant "
+                                          "(set stock: true, or use ref main / stock/*)")
+                      if strata_indices[0] != designated_stock_idx:
+                          raise PlanError("E3: 'strata' is reserved to the stock variant (got ref %r); "
+                                          "rename this variant's exe (e.g. strata2070)" % rows[strata_indices[0]]["ref"])
+                      if len(strata_indices) > 1:
+                          raise PlanError("E3: multiple variants named 'strata' (case-insensitive)")
 
-              # D1/D2 packager: stock if requested else the first requested variant.
-              packager_ref = "main" if any(r["ref"] == "main" for r in rows) else rows[0]["ref"]
+                  # D1/D2 packager: stock if designated, else first variant.
+                  if designated_stock_idx is not None:
+                      packager_ref = rows[designated_stock_idx]["ref"]
+                  else:
+                      packager_ref = "main" if any(r["ref"] == "main" for r in rows) else rows[0]["ref"]
+
+              # (packager_ref now set in the E3 tightening block above)
 
               include = []
               for r in rows:
@@ -244,6 +282,7 @@ jobs:
                   "matrix": json.dumps({"include": include}, separators=(",", ":")),
                   "build_no": build_no,
                   "packager_ref": packager_ref,
+                  "stock_ref": (rows[designated_stock_idx]["ref"] if designated_stock_idx is not None else ""),
                   "repo": repo,
                   "start_ts": ts,
               }, warnings
@@ -490,14 +529,14 @@ jobs:
           ZIP="$RUNNER_TEMP/${BUILD_ID}.7z"
           rm -f "$ZIP" "$ZIP.pw"
           PWFILE="$RUNNER_TEMP/.zippw"; printf '%s' "${{ secrets.elkeyisnowere }}" > "$PWFILE"
-          7z a -t7z -mhe=on -p"$(cat "$PWFILE")" "$ZIP" "$OUTDIR"/* >zip.log 2>&1 || { cat zip.log; exit 1; }
-          rm -f "$PWFILE"
+          7z a -t7z -mhe=on -p"$(cat "$PWFILE")" "$ZIP" "$OUTDIR"/* >zip.log 2>&1 || { cat zip.log; rm -f "$PWFILE"; exit 1; }
           echo "ZIP_PATH=$ZIP" >> "$GITHUB_ENV"
           ls -lh "$ZIP"
           echo "--- 7z listing WITHOUT password (filenames must be hidden) ---"
           7z l "$ZIP" 2>&1 | head -n 20 || true
           echo "--- 7z listing WITH password (names visible) ---"
           7z l -p"$(cat "$PWFILE")" "$ZIP" 2>&1 | head -n 40 || true
+          rm -f "$PWFILE"
       - name: upload packaged exe (success only)
         if: success()
         uses: actions/upload-artifact@v4
