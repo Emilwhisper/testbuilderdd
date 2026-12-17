@@ -6,8 +6,11 @@
   "archs": "75",
   "shape": "q4_lite",
   "targets": "",
-  "build_no": "010",
+  "build_no": "011",
+  "beta_ref": "beta/011",
   "variants": [
-    {"ref": "2070-line", "name": "strata2070"}
+    {"ref": "main", "name": "strata"},
+    {"ref": "2070-line", "name": "strata2070"},
+    {"ref": "beta/011", "name": "strata2070beta"}
   ]
 }
