@@ -1,16 +1,16 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "main",
+  "ref": "strata2070-ports",
   "cuda_version": "13.0.3",
   "cmake_args": "-DSTRATA_BUILD_2070=ON",
   "archs": "75",
   "shape": "q4_lite",
   "targets": "",
-  "build_no": "011",
-  "beta_ref": "beta/011",
+  "build_no": "012",
+  "beta_ref": "beta/012",
   "variants": [
-    {"ref": "stock/011", "name": "strata", "cmake_args": "", "stock": true},
-    {"ref": "2070-line", "name": "strata2070"},
-    {"ref": "beta/011", "name": "strata2070beta"}
+    {"ref": "stock/012", "name": "strata", "cmake_args": "", "stock": true},
+    {"ref": "strata2070-ports", "name": "strata2070"},
+    {"ref": "beta/012", "name": "strata2070beta"}
   ]
 }
