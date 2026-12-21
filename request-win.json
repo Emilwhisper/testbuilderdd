@@ -6,11 +6,22 @@
   "archs": "75",
   "shape": "q4_lite",
   "targets": "",
-  "build_no": "014",
+  "build_no": "015",
   "beta_ref": "beta/014",
   "variants": [
-    {"ref": "stock/014", "name": "strata", "cmake_args": "", "stock": true},
-    {"ref": "strata2070-ports", "name": "strata2070"},
-    {"ref": "beta/014", "name": "strata2070beta"}
+    {
+      "ref": "stock/014",
+      "name": "strata",
+      "cmake_args": "",
+      "stock": true
+    },
+    {
+      "ref": "strata2070-ports",
+      "name": "strata2070"
+    },
+    {
+      "ref": "beta/014",
+      "name": "strata2070beta"
+    }
   ]
 }
