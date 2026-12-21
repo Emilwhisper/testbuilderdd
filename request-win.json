@@ -3,10 +3,10 @@
   "ref": "strata2070-ports",
   "cuda_version": "13.0.3",
   "cmake_args": "-DSTRATA_BUILD_2070=ON",
-  "archs": "75",
+  "archs": "89",
   "shape": "q4_lite",
   "targets": "",
-  "build_no": "015",
+  "build_no": "016",
   "beta_ref": "beta/014",
   "variants": [
     {
