@@ -8,8 +8,8 @@
   "targets": "",
   "build_no": "014",
   "variants": [
-    {"ref": "integ/upstream-0.2.36.1", "name": "strata", "cmake_args": "", "stock": true},
-    {"ref": "integ/upstream-0.2.36.1", "name": "strata2070"},
-    {"ref": "integ/upstream-0.2.36.1", "name": "strata2070beta"}
+    {"ref": "stock/014", "name": "strata", "cmake_args": "", "stock": true},
+    {"ref": "strata2070-ports", "name": "strata2070"},
+    {"ref": "beta/014", "name": "strata2070beta"}
   ]
 }
