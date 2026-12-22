@@ -1,0 +1,130 @@
+sha: 91ded44001f98af00dd2a11f39a0133ed70d1025
+request: potaattoo/oalbpotatodv33@integ/upstream-0.2.37 arch=75-real targets=strata
+exit: 0
+configure_exit: 0
+status: SUCCESS
+duration_s: 495
+--- configure errors ---
+--- build errors ---
+--- configure.log tail ---
+  STRATA_EXPERIMENTAL_SM60="OFF"
+  STRATA_NATIVE_EXPERTS="ON"
+  STRATA_PORTABLE="ON"
+  STRATA_Q6K_EXPERTS="ON"
+
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- strata: compiled geometry flash_next (default)
+-- Strata: verify / batch windows hold up to 8 rows
+-- The CUDA compiler identification is NVIDIA 12.8.93
+-- Detecting CUDA compiler ABI info
+-- Detecting CUDA compiler ABI info - done
+-- Check for working CUDA compiler: /usr/local/cuda/bin/nvcc - skipped
+-- Detecting CUDA compile features
+-- Detecting CUDA compile features - done
+-- Found CUDAToolkit: /usr/local/cuda/targets/x86_64-linux/include (found version "12.8.93") 
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- Strata: CUDA enabled, arch 75-real
+-- Strata: CUDA 12.8.93 cuBLASLt MXFP8 (VEC32_UE8M0) dense prefill enabled
+-- STRATA tests: no python3 with numpy was found (the configured interpreter and .venv were probed) - the iq_parity fixtures and its test are not registered; the fixtures need python3 with numpy and the repository's vendored gguf-py
+-- Performing Test STRATA_HAVE_AVXVNNI_INTRINSICS
+-- Performing Test STRATA_HAVE_AVXVNNI_INTRINSICS - Success
+-- The C compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Strata: no ggml in this build (own CPU pool, no MMQ, tests off)
+-- Strata: Strata's own prompt kernels and the FP16 path
+-- strata tests: OFF (STRATA_BUILD_TESTS=OFF)
+-- Configuring done (1.9s)
+-- Generating done (0.1s)
+-- Build files have been written to: /__w/testbuilderdd/testbuilderdd/build
+--- build.log tail ---
+            instantiation of "void strata::kernels::<unnamed>::s26_down_l_kernel<LX,RPW,SL,TS,BAL>(const unsigned long long *, const int32_t *, const int32_t *, const int32_t *, const block_q8_1 *, strata::kernels::NativeExpertLayout, float *) [with LX=true, RPW=4, SL=true, TS=true, BAL=1]" at line 4843
+            instantiation of "void strata::kernels::<unnamed>::s26_launch_l<LT,LX,RG,RD,SL,FQ,TS,BD>(const strata::kernels::NativeExpertLayout &, int64_t, cudaStream_t, const unsigned long long *, const int32_t *, const int32_t *, const int32_t *, const int32_t *, const block_q8_1 *, float *, float *, float *, block_q8_1 *, float *, long long) [with LT=true, LX=true, RG=4, RD=4, SL=true, FQ=true, TS=true, BD=1]" at line 9558
+
+/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/iq_kernels.cu(4932): warning #128-D: loop is not reachable
+          for (int q = 0; q < RPW; ++q)
+          ^
+          detected during:
+            instantiation of "void strata::kernels::<unnamed>::s27_gu_kernel<TG,LX,RPW,TS>(const unsigned long long *, const int32_t *, const int32_t *, const int32_t *, const block_q8_1 *, strata::kernels::NativeExpertLayout, float *, float *) [with TG=12, LX=true, RPW=4, TS=true]" at line 5030
+            instantiation of "void strata::kernels::<unnamed>::s27_launch<TG,TD,LX,RG,RD,TS>(const strata::kernels::NativeExpertLayout &, int64_t, cudaStream_t, const unsigned long long *, const int32_t *, const int32_t *, const int32_t *, const int32_t *, const block_q8_1 *, float *, float *, float *, block_q8_1 *, float *, long long) [with TG=12, TD=7, LX=true, RG=4, RD=4, TS=true]" at line 5040
+            instantiation of "void strata::kernels::<unnamed>::s27_launch_ts<TG,TD>(__nv_bool, const strata::kernels::NativeExpertLayout &, int64_t, cudaStream_t, const unsigned long long *, const int32_t *, const int32_t *, const int32_t *, const int32_t *, const block_q8_1 *, float *, float *, float *, block_q8_1 *, float *, long long) [with TG=12, TD=7]" at line 9609
+
+/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/iq_kernels.cu(5013): warning #128-D: loop is not reachable
+          for (int q = 0; q < RPW; ++q)
+          ^
+          detected during:
+            instantiation of "void strata::kernels::<unnamed>::s27_down_kernel<TD,LX,RPW,TS>(const unsigned long long *, const int32_t *, const int32_t *, const int32_t *, const block_q8_1 *, strata::kernels::NativeExpertLayout, float *) [with TD=7, LX=true, RPW=4, TS=true]" at line 5033
+            instantiation of "void strata::kernels::<unnamed>::s27_launch<TG,TD,LX,RG,RD,TS>(const strata::kernels::NativeExpertLayout &, int64_t, cudaStream_t, const unsigned long long *, const int32_t *, const int32_t *, const int32_t *, const int32_t *, const block_q8_1 *, float *, float *, float *, block_q8_1 *, float *, long long) [with TG=12, TD=7, LX=true, RG=4, RD=4, TS=true]" at line 5040
+            instantiation of "void strata::kernels::<unnamed>::s27_launch_ts<TG,TD>(__nv_bool, const strata::kernels::NativeExpertLayout &, int64_t, cudaStream_t, const unsigned long long *, const int32_t *, const int32_t *, const int32_t *, const int32_t *, const block_q8_1 *, float *, float *, float *, block_q8_1 *, float *, long long) [with TG=12, TD=7]" at line 9609
+
+/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/iq_kernels.cu(5013): warning #128-D: loop is not reachable
+          for (int q = 0; q < RPW; ++q)
+          ^
+          detected during:
+            instantiation of "void strata::kernels::<unnamed>::s27_down_kernel<TD,LX,RPW,TS>(const unsigned long long *, const int32_t *, const int32_t *, const int32_t *, const block_q8_1 *, strata::kernels::NativeExpertLayout, float *) [with TD=8, LX=true, RPW=4, TS=true]" at line 5033
+            instantiation of "void strata::kernels::<unnamed>::s27_launch<TG,TD,LX,RG,RD,TS>(const strata::kernels::NativeExpertLayout &, int64_t, cudaStream_t, const unsigned long long *, const int32_t *, const int32_t *, const int32_t *, const int32_t *, const block_q8_1 *, float *, float *, float *, block_q8_1 *, float *, long long) [with TG=12, TD=8, LX=true, RG=4, RD=4, TS=true]" at line 5040
+            instantiation of "void strata::kernels::<unnamed>::s27_launch_ts<TG,TD>(__nv_bool, const strata::kernels::NativeExpertLayout &, int64_t, cudaStream_t, const unsigned long long *, const int32_t *, const int32_t *, const int32_t *, const int32_t *, const block_q8_1 *, float *, float *, float *, block_q8_1 *, float *, long long) [with TG=12, TD=8]" at line 9610
+
+/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/iq_kernels.cu(4932): warning #128-D: loop is not reachable
+          for (int q = 0; q < RPW; ++q)
+          ^
+          detected during:
+            instantiation of "void strata::kernels::<unnamed>::s27_gu_kernel<TG,LX,RPW,TS>(const unsigned long long *, const int32_t *, const int32_t *, const int32_t *, const block_q8_1 *, strata::kernels::NativeExpertLayout, float *, float *) [with TG=13, LX=true, RPW=4, TS=true]" at line 5030
+            instantiation of "void strata::kernels::<unnamed>::s27_launch<TG,TD,LX,RG,RD,TS>(const strata::kernels::NativeExpertLayout &, int64_t, cudaStream_t, const unsigned long long *, const int32_t *, const int32_t *, const int32_t *, const int32_t *, const block_q8_1 *, float *, float *, float *, block_q8_1 *, float *, long long) [with TG=13, TD=7, LX=true, RG=4, RD=4, TS=true]" at line 5040
+            instantiation of "void strata::kernels::<unnamed>::s27_launch_ts<TG,TD>(__nv_bool, const strata::kernels::NativeExpertLayout &, int64_t, cudaStream_t, const unsigned long long *, const int32_t *, const int32_t *, const int32_t *, const int32_t *, const block_q8_1 *, float *, float *, float *, block_q8_1 *, float *, long long) [with TG=13, TD=7]" at line 9611
+
+/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/iq_kernels.cu(7203): warning #128-D: loop is not reachable
+              for (int j = 0; j < cn; ++j) {
+              ^
+          detected during instantiation of "void strata::kernels::native_gu_lds_kernel<TG,SG,TI>(const unsigned long long *, const int32_t *, const int32_t *, const int32_t *, const block_q8_1 *, strata::kernels::NativeExpertLayout, float *, float *) [with TG=16, SG=1, TI=true]" at line 9956
+
+/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/iq_kernels.cu(7203): warning #128-D: loop is not reachable
+              for (int j = 0; j < cn; ++j) {
+              ^
+          detected during instantiation of "void strata::kernels::native_gu_lds_kernel<TG,SG,TI>(const unsigned long long *, const int32_t *, const int32_t *, const int32_t *, const block_q8_1 *, strata::kernels::NativeExpertLayout, float *, float *) [with TG=18, SG=1, TI=true]" at line 9957
+
+/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/iq_kernels.cu(7203): warning #128-D: loop is not reachable
+              for (int j = 0; j < cn; ++j) {
+              ^
+          detected during instantiation of "void strata::kernels::native_gu_lds_kernel<TG,SG,TI>(const unsigned long long *, const int32_t *, const int32_t *, const int32_t *, const block_q8_1 *, strata::kernels::NativeExpertLayout, float *, float *) [with TG=21, SG=1, TI=true]" at line 9958
+
+/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/iq_kernels.cu(7203): warning #128-D: loop is not reachable
+              for (int j = 0; j < cn; ++j) {
+              ^
+          detected during instantiation of "void strata::kernels::native_gu_lds_kernel<TG,SG,TI>(const unsigned long long *, const int32_t *, const int32_t *, const int32_t *, const block_q8_1 *, strata::kernels::NativeExpertLayout, float *, float *) [with TG=23, SG=1, TI=true]" at line 9959
+
+/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/iq_kernels.cu(7203): warning #128-D: loop is not reachable
+              for (int j = 0; j < cn; ++j) {
+              ^
+          detected during instantiation of "void strata::kernels::native_gu_lds_kernel<TG,SG,TI>(const unsigned long long *, const int32_t *, const int32_t *, const int32_t *, const block_q8_1 *, strata::kernels::NativeExpertLayout, float *, float *) [with TG=22, SG=1, TI=true]" at line 9960
+
+/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/iq_kernels.cu(7600): warning #128-D: loop is not reachable
+          for (int p = 0; p < LDS_RB / (2 * kWarps); ++p) {
+          ^
+          detected during instantiation of "void strata::kernels::native_down_lds_kernel<TD,NT,SKIP_HOT,NV16_SUB8,HALO_SUB512,LNT,R97_SUB8,MAX_CNT,FIXED_IQ>(const unsigned long long *, const int32_t *, const int32_t *, const int32_t *, const block_q8_1 *, strata::kernels::NativeExpertLayout, float *, const int32_t *) [with TD=21, NT=512, SKIP_HOT=false, NV16_SUB8=false, HALO_SUB512=false, LNT=4, R97_SUB8=false, MAX_CNT=99999, FIXED_IQ=true]" at line 10197
+
+/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/iq_kernels.cu(7600): warning #128-D: loop is not reachable
+          for (int p = 0; p < LDS_RB / (2 * kWarps); ++p) {
+          ^
+          detected during instantiation of "void strata::kernels::native_down_lds_kernel<TD,NT,SKIP_HOT,NV16_SUB8,HALO_SUB512,LNT,R97_SUB8,MAX_CNT,FIXED_IQ>(const unsigned long long *, const int32_t *, const int32_t *, const int32_t *, const block_q8_1 *, strata::kernels::NativeExpertLayout, float *, const int32_t *) [with TD=21, NT=256, SKIP_HOT=false, NV16_SUB8=false, HALO_SUB512=false, LNT=4, R97_SUB8=false, MAX_CNT=99999, FIXED_IQ=true]" at line 10198
+
+/__w/testbuilderdd/testbuilderdd/src/engine/src/kernels/cuda/iq_kernels.cu(10647): warning #177-D: function "strata::kernels::<unnamed>::w2_h2" was declared but never referenced
+                            half2 w2_h2(uint32_t v) { half2 h; memcpy(&h, &v, 4); return h; }
+                                  ^
+
+[188/193] Linking CXX static library libstrata_kernels.a
+[189/193] Linking CXX static library libstrata_engine.a
+[190/193] Linking CXX static library libstrata_prefill.a
+[191/193] Linking CXX static library libstrata_qwen35.a
+[192/193] Linking CXX static library libstrata_hy4_flash.a
+[193/193] Linking CXX executable strata
