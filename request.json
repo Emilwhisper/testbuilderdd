@@ -4,5 +4,6 @@
   "cuda_arch": "75-real",
   "cmake_args": "",
   "targets": "strata",
-  "source_subdir": "engine"
+  "source_subdir": "engine",
+  "label": "sync-0237-retry"
 }
