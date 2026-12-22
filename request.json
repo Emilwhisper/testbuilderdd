@@ -5,5 +5,5 @@
   "cmake_args": "",
   "targets": "strata",
   "source_subdir": "engine",
-  "label": "sync-0237-v2"
+  "label": "sync-0237-v3"
 }
