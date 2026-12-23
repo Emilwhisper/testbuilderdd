@@ -7,7 +7,6 @@
   "shape": "q4_lite",
   "targets": "",
   "build_no": "020-4070",
-  "beta_ref": "beta/014",
   "variants": [
     {
       "ref": "stock/015",
@@ -18,10 +17,6 @@
     {
       "ref": "side/4070-sm89",
       "name": "strata2070"
-    },
-    {
-      "ref": "beta/014",
-      "name": "strata2070beta"
     }
   ]
 }
