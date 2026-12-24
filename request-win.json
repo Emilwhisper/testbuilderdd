@@ -6,7 +6,7 @@
   "archs": "75",
   "shape": "q4_lite",
   "targets": "",
-  "build_no": "023",
+  "build_no": "023R",
   "variants": [
     {
       "ref": "stock/015",
