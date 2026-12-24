@@ -1,12 +1,12 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "fix/wddm-retune-down-0237",
+  "ref": "2070-line",
   "cuda_version": "13.0.3",
   "cmake_args": "-DSTRATA_BUILD_2070=ON",
   "archs": "75",
   "shape": "q4_lite",
   "targets": "",
-  "build_no": "022",
+  "build_no": "023",
   "variants": [
     {
       "ref": "stock/015",
@@ -15,7 +15,7 @@
       "stock": true
     },
     {
-      "ref": "fix/wddm-retune-down-0237",
+      "ref": "2070-line",
       "name": "strata2070"
     },
     {
