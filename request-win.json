@@ -1,16 +1,16 @@
 {
   "repo": "potaattoo/oalbpotatodv33",
-  "ref": "wave-e-impl",
+  "ref": "2070-line",
   "cuda_version": "13.0.3",
   "cmake_args": "-DSTRATA_BUILD_2070=ON",
   "archs": "75",
   "shape": "q4_lite",
   "targets": "",
-  "build_no": "027",
+  "build_no": "026",
   "beta_ref": "beta/014",
   "variants": [
     {"ref": "stock/015", "name": "strata", "cmake_args": "", "stock": true},
-    {"ref": "wave-e-impl", "name": "strata2070"},
+    {"ref": "2070-line", "name": "strata2070"},
     {"ref": "beta/014", "name": "strata2070beta"}
   ]
 }
