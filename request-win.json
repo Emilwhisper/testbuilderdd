@@ -9,7 +9,7 @@
   "build_no": "032",
   "beta_ref": "beta/014",
   "variants": [
-    {"ref": "stock/015", "name": "strata", "cmake_args": "", "stock": true},
+    {"ref": "stock/017", "name": "strata", "cmake_args": "", "stock": true},
     {"ref": "2070-line", "name": "strata2070"},
     {"ref": "beta/014", "name": "strata2070beta"}
   ]
