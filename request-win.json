@@ -6,7 +6,7 @@
   "archs": "75",
   "shape": "q4_lite",
   "targets": "",
-  "build_no": "031",
+  "build_no": "032",
   "beta_ref": "beta/014",
   "variants": [
     {"ref": "stock/015", "name": "strata", "cmake_args": "", "stock": true},
