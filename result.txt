@@ -1,0 +1,161 @@
+sha: 05936128dde4465560f48a5da9043e7ec9e4fa32
+mode: variants build_no=035 packager_ref=stock/017 repo=potaattoo/oalbpotatodv33
+variant: strata ref=stock/017 sha=9622bdb83a1d6d27a6619413db13ff9bbd7bafd9 exit=0 version=0.1.99
+variant: strata2070 ref=2070-line sha=78debb20b28b0354aace8cf48dd9aff929633f43 exit=0 version=0.1.101
+variant: strata2070beta ref=beta/014 sha=44e29f5a1b358ef8c6fa2a9fe680bed8d47af72c exit=0 version=0.1.88
+build_id: potatocode-035-d5d4069411ce src_sha: strata=9622bdb83a1d,strata2070=78debb20b28b,strata2070beta=44e29f5a1b35
+exit: 0
+status: SUCCESS
+duration_s: 1645
+build_result: success package_outcome: success
+--- per-variant build errors ---
+### strata (stock/017)
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+[25/246] Building C object CMakeFiles\strata_zstd_dec.dir\third_party\zstd-dec\common\error_private.c.obj
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\layer.cpp(1293): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\expert_source.cpp(4840): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\conversation_file.cpp(301): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\conversation_file.cpp(307): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\conversation_file.cpp(572): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+### strata2070 (2070-line)
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+[25/262] Building C object CMakeFiles\strata_zstd_dec.dir\third_party\zstd-dec\common\error_private.c.obj
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\layer.cpp(1446): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\expert_source.cpp(5072): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\conversation_file.cpp(303): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\conversation_file.cpp(309): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\conversation_file.cpp(591): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+### strata2070beta (beta/014)
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+[26/214] Building C object CMakeFiles\strata_zstd_dec.dir\third_party\zstd-dec\common\error_private.c.obj
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\layer.cpp(1112): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\expert_source.cpp(4605): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\conversation_file.cpp(301): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\conversation_file.cpp(307): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\core\conversation_file.cpp(572): warning C4996: 'strerror': This function or variable may be unsafe. Consider using strerror_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+--- build.log tails ---
+### strata
+                                           ^
+          detected during instantiation of "void strata_vit::cuda_attn::attention<HD>(const uint16_t *, const uint16_t *, const uint16_t *, float *, int, int, int) [with HD=88]" at line 206
+
+D:\a\testbuilderdd\testbuilderdd\src\terminal\tools\vision\own\vit_attn_cuda.cuh(130): warning #221-D: floating-point value does not fit in required floating-point type
+                  for (int e = 0; e < 4; ++e) if (k0 + j * 8 + col + e % 2 >= n) s[j][e] = -((float)(1e+300));
+                                                                                             ^
+          detected during instantiation of "void strata_vit::cuda_attn::attention<HD>(const uint16_t *, const uint16_t *, const uint16_t *, float *, int, int, int) [with HD=88]" at line 206
+
+D:\a\testbuilderdd\testbuilderdd\src\terminal\tools\vision\own\vit_attn_cuda.cuh(135): warning #221-D: floating-point value does not fit in required floating-point type
+              float tile_max = -((float)(1e+300));
+                                 ^
+          detected during instantiation of "void strata_vit::cuda_attn::attention<HD>(const uint16_t *, const uint16_t *, const uint16_t *, float *, int, int, int) [with HD=88]" at line 206
+
+D:\a\testbuilderdd\testbuilderdd\src\terminal\tools\vision\own\vit_attn_cuda.cuh(91): warning #221-D: floating-point value does not fit in required floating-point type
+      float mx[2] = {-((float)(1e+300)), -((float)(1e+300))}, sum[2] = {0, 0}, correction[2];
+                       ^
+          detected during instantiation of "void strata_vit::cuda_attn::attention<HD>(const uint16_t *, const uint16_t *, const uint16_t *, float *, int, int, int) [with HD=96]" at line 207
+
+D:\a\testbuilderdd\testbuilderdd\src\terminal\tools\vision\own\vit_attn_cuda.cuh(91): warning #221-D: floating-point value does not fit in required floating-point type
+      float mx[2] = {-((float)(1e+300)), -((float)(1e+300))}, sum[2] = {0, 0}, correction[2];
+                                           ^
+          detected during instantiation of "void strata_vit::cuda_attn::attention<HD>(const uint16_t *, const uint16_t *, const uint16_t *, float *, int, int, int) [with HD=96]" at line 207
+
+D:\a\testbuilderdd\testbuilderdd\src\terminal\tools\vision\own\vit_attn_cuda.cuh(130): warning #221-D: floating-point value does not fit in required floating-point type
+                  for (int e = 0; e < 4; ++e) if (k0 + j * 8 + col + e % 2 >= n) s[j][e] = -((float)(1e+300));
+                                                                                             ^
+          detected during instantiation of "void strata_vit::cuda_attn::attention<HD>(const uint16_t *, const uint16_t *, const uint16_t *, float *, int, int, int) [with HD=96]" at line 207
+
+D:\a\testbuilderdd\testbuilderdd\src\terminal\tools\vision\own\vit_attn_cuda.cuh(135): warning #221-D: floating-point value does not fit in required floating-point type
+              float tile_max = -((float)(1e+300));
+                                 ^
+          detected during instantiation of "void strata_vit::cuda_attn::attention<HD>(const uint16_t *, const uint16_t *, const uint16_t *, float *, int, int, int) [with HD=96]" at line 207
+
+vit_gpu.cu
+tmpxft_000010f8_00000000-7_vit_gpu.cudafe1.cpp
+[17/18] Linking CXX static library own\strata_vit_own.lib
+[18/18] Linking CXX executable bin\strata-vision.exe
+C:\Users\RUNNER~1\AppData\Local\Temp\strata-engine-stage-xcvj26ir\BUILD.json: vision_archs 75
+built: C:\Users\RUNNER~1\AppData\Local\Temp\strata-engine-stage-xcvj26ir\strata-vision.exe  (cuda13, archs 75)
+stage-only: strata.exe -> D:\a\_temp\stage-strata (package-info.json written; combined packaging left to the merge job)
+### strata2070
+                                           ^
+          detected during instantiation of "void strata_vit::cuda_attn::attention<HD>(const uint16_t *, const uint16_t *, const uint16_t *, float *, int, int, int) [with HD=88]" at line 206
+
+D:\a\testbuilderdd\testbuilderdd\src\terminal\tools\vision\own\vit_attn_cuda.cuh(130): warning #221-D: floating-point value does not fit in required floating-point type
+                  for (int e = 0; e < 4; ++e) if (k0 + j * 8 + col + e % 2 >= n) s[j][e] = -((float)(1e+300));
+                                                                                             ^
+          detected during instantiation of "void strata_vit::cuda_attn::attention<HD>(const uint16_t *, const uint16_t *, const uint16_t *, float *, int, int, int) [with HD=88]" at line 206
+
+D:\a\testbuilderdd\testbuilderdd\src\terminal\tools\vision\own\vit_attn_cuda.cuh(135): warning #221-D: floating-point value does not fit in required floating-point type
+              float tile_max = -((float)(1e+300));
+                                 ^
+          detected during instantiation of "void strata_vit::cuda_attn::attention<HD>(const uint16_t *, const uint16_t *, const uint16_t *, float *, int, int, int) [with HD=88]" at line 206
+
+D:\a\testbuilderdd\testbuilderdd\src\terminal\tools\vision\own\vit_attn_cuda.cuh(91): warning #221-D: floating-point value does not fit in required floating-point type
+      float mx[2] = {-((float)(1e+300)), -((float)(1e+300))}, sum[2] = {0, 0}, correction[2];
+                       ^
+          detected during instantiation of "void strata_vit::cuda_attn::attention<HD>(const uint16_t *, const uint16_t *, const uint16_t *, float *, int, int, int) [with HD=96]" at line 207
+
+D:\a\testbuilderdd\testbuilderdd\src\terminal\tools\vision\own\vit_attn_cuda.cuh(91): warning #221-D: floating-point value does not fit in required floating-point type
+      float mx[2] = {-((float)(1e+300)), -((float)(1e+300))}, sum[2] = {0, 0}, correction[2];
+                                           ^
+          detected during instantiation of "void strata_vit::cuda_attn::attention<HD>(const uint16_t *, const uint16_t *, const uint16_t *, float *, int, int, int) [with HD=96]" at line 207
+
+D:\a\testbuilderdd\testbuilderdd\src\terminal\tools\vision\own\vit_attn_cuda.cuh(130): warning #221-D: floating-point value does not fit in required floating-point type
+                  for (int e = 0; e < 4; ++e) if (k0 + j * 8 + col + e % 2 >= n) s[j][e] = -((float)(1e+300));
+                                                                                             ^
+          detected during instantiation of "void strata_vit::cuda_attn::attention<HD>(const uint16_t *, const uint16_t *, const uint16_t *, float *, int, int, int) [with HD=96]" at line 207
+
+D:\a\testbuilderdd\testbuilderdd\src\terminal\tools\vision\own\vit_attn_cuda.cuh(135): warning #221-D: floating-point value does not fit in required floating-point type
+              float tile_max = -((float)(1e+300));
+                                 ^
+          detected during instantiation of "void strata_vit::cuda_attn::attention<HD>(const uint16_t *, const uint16_t *, const uint16_t *, float *, int, int, int) [with HD=96]" at line 207
+
+vit_gpu.cu
+tmpxft_00000e8c_00000000-7_vit_gpu.cudafe1.cpp
+[17/18] Linking CXX static library own\strata_vit_own.lib
+[18/18] Linking CXX executable bin\strata-vision.exe
+C:\Users\RUNNER~1\AppData\Local\Temp\strata-engine-stage-behk1fsm\BUILD.json: vision_archs 75
+built: C:\Users\RUNNER~1\AppData\Local\Temp\strata-engine-stage-behk1fsm\strata-vision.exe  (cuda13, archs 75)
+stage-only: strata2070.exe -> D:\a\_temp\stage-strata2070 (package-info.json written; combined packaging left to the merge job)
+### strata2070beta
+          detected during instantiation of "void strata::kernels::native_gu_lds_kernel<TG,SG,TI>(const unsigned long long *, const int32_t *, const int32_t *, const int32_t *, const block_q8_1 *, strata::kernels::NativeExpertLayout, float *, float *) [with TG=22, SG=1, TI=true]" at line 9547
+
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\iq_kernels.cu(10212): warning #177-D: function "strata::kernels::<unnamed>::w2_h2" was declared but never referenced
+  __declspec(__device__) __forceinline half2 w2_h2(uint32_t v) { half2 h; memcpy(&h, &v, 4); return h; }
+                                             ^
+
+iq_kernels.cu
+tmpxft_00000adc_00000000-7_iq_kernels.cudafe1.cpp
+D:/a/testbuilderdd/testbuilderdd/src/engine/include\strata/kernels/cpu/expert.hpp(36): warning C4244: 'initializing': conversion from 'const int64_t' to 'const int', possible loss of data
+D:/a/testbuilderdd/testbuilderdd/src/engine/include\strata/kernels/cpu/expert.hpp(37): warning C4244: 'initializing': conversion from 'const int64_t' to 'const int', possible loss of data
+D:/a/testbuilderdd/testbuilderdd/src/engine/include\strata/kernels/cpu/expert.hpp(38): warning C4244: 'initializing': conversion from 'const int64_t' to 'const int', possible loss of data
+D:/a/testbuilderdd/testbuilderdd/src/engine/include\strata/kernels/cpu/expert.hpp(78): warning C4324: 'strata::kernels::cpu::ActQ': structure was padded due to alignment specifier
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\iq_kernels.cu(5043): warning C4459: declaration of 'g_no_sub16_gu' hides global declaration
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\iq_kernels.cu(4181): note: see declaration of 'strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::g_no_sub16_gu'
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\iq_kernels.cu(5043): note: the template instantiation context (the oldest one first) is
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\iq_kernels.cu(9576): note: see reference to function template instantiation 'void strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::launch_gu<16>(dim3,cudaStream_t,const unsigned __int64 *,const int32_t *,const int32_t *,const int32_t *,const block_q8_1 *,const strata::kernels::NativeExpertLayout &,float *,float *)' being compiled
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1283): warning C4127: conditional expression is constant
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1283): note: consider using 'if constexpr' statement instead
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1283): note: the template instantiation context (the oldest one first) is
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\iq_kernels.cu(8536): note: see reference to function template instantiation 'void strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::i8_launch<16,true>(int,const strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::I8Args &,cudaStream_t)' being compiled
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1296): note: see reference to function template instantiation 'void strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::i8h_launch<16,true>(const strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::I8Args &,cudaStream_t)' being compiled
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1220): warning C4127: conditional expression is constant
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1220): note: consider using 'if constexpr' statement instead
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1220): note: the template instantiation context (the oldest one first) is
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1299): note: see reference to function template instantiation 'void strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::i8b_launch<16,true>(const strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::I8Args &,cudaStream_t)' being compiled
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1190): warning C4127: conditional expression is constant
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1190): note: consider using 'if constexpr' statement instead
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1190): note: the template instantiation context (the oldest one first) is
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1300): note: see reference to function template instantiation 'void strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::i8_launch_tm<16,true,2>(const strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::I8Args &,cudaStream_t)' being compiled
+D:\a\testbuilderdd\testbuilderdd\src\engine\src\kernels\cuda\i8_expert.cuh(1214): note: see reference to function template instantiation 'void strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::i8_launch_tm_g<16,true,2,false>(const strata::kernels::_GLOBAL__N__467ed514_13_iq_kernels_cu_8289e10f::I8Args &,cudaStream_t)' being compiled
+[208/214] Linking CXX static library strata_kernels.lib
+[209/214] Linking CXX static library strata_engine.lib
+[210/214] Linking CXX static library strata_prefill.lib
+[211/214] Linking CXX static library strata_qwen35.lib
+[212/214] Linking CXX static library strata_hy4_flash.lib
+[213/214] Linking CXX executable strata-2070.exe
+[214/214] Linking CXX executable strata.exe
+the engine is built for q4_lite (strata.exe --geometry)
+STRATA_SKIP_VISION=1: picture reader build skipped (a non-packager variant leg)
+stage-only: strata2070beta.exe -> D:\a\_temp\stage-strata2070beta (package-info.json written; combined packaging left to the merge job)
